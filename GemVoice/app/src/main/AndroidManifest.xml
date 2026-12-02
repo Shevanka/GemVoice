@@ -16,6 +16,15 @@
             </intent-filter>
         </activity>
 
+        <activity
+            android:name=".ui.FormTransaksiActivity"
+            android:exported="false"
+            android:windowSoftInputMode="adjustResize" />
+
+        <activity
+            android:name=".ui.DetailInvoiceActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

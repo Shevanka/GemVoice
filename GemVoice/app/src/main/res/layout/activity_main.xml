@@ -44,10 +44,19 @@
                 android:textColor="?attr/colorOnSurfaceVariant"
                 android:visibility="gone" />
 
+            <!-- Satu tombol utama per layar, tinggi minimal 56dp (PRD bagian 6). -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/tombolTransaksiBaru"
+                style="@style/Widget.InvoiceAkik.Button.Utama"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:text="@string/tombol_transaksi_baru" />
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="32dp"
+                android:layout_marginTop="28dp"
                 android:layout_marginBottom="4dp"
                 android:text="@string/judul_transaksi_terakhir"
                 android:textAppearance="?attr/textAppearanceTitleMedium"

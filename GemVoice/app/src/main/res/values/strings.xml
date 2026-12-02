@@ -9,6 +9,52 @@
     <string name="judul_beranda">Beranda</string>
     <string name="ringkasan_hari_ini">Hari ini: %1$s dari %2$d transaksi</string>
     <string name="judul_transaksi_terakhir">Transaksi terakhir</string>
-    <string name="kosong_beranda">Belum ada transaksi hari ini.</string>
+    <string name="kosong_beranda">Belum ada transaksi hari ini. Tekan + Transaksi Baru untuk mulai.</string>
     <string name="kosong_riwayat">Belum ada transaksi yang tersimpan.</string>
+    <string name="tombol_transaksi_baru">+ Transaksi Baru</string>
+
+    <!-- Form Transaksi -->
+    <string name="judul_form_transaksi">Transaksi Baru</string>
+    <string name="label_tanggal_otomatis">Tanggal: %1$s</string>
+    <string name="label_nama_pelanggan">Nama pelanggan</string>
+    <string name="label_no_wa">No. WhatsApp (opsional)</string>
+    <string name="bantuan_no_wa">Contoh: 081234567890</string>
+    <string name="judul_daftar_jasa">Daftar jasa</string>
+    <string name="label_jasa_nomor">Jasa %1$d</string>
+    <string name="label_pilih_jasa">Pilih jasa</string>
+    <string name="label_harga">Harga</string>
+    <string name="prefix_rupiah">Rp</string>
+    <string name="label_catatan">Catatan (opsional)</string>
+    <string name="hint_catatan">Contoh: bahan perak, selesai 2 hari</string>
+    <string name="tombol_hapus_item">Hapus</string>
+    <string name="tombol_tambah_jasa">+ Tambah Jasa</string>
+    <string name="label_total">Total</string>
+    <string name="tombol_simpan_invoice">Simpan &amp; Buat Invoice</string>
+    <string name="tombol_menyimpan">Menyimpan…</string>
+    <string name="snackbar_item_dihapus">Item jasa dihapus</string>
+    <string name="tombol_urungkan">Urungkan</string>
+    <string name="error_nama_wajib">Nama pelanggan wajib diisi</string>
+    <string name="error_minimal_satu_jasa">Tambahkan minimal 1 jasa terlebih dahulu</string>
+    <string name="error_jasa_belum_dipilih">Pilih jenis jasa terlebih dahulu</string>
+    <string name="error_harga_tidak_valid">Harga harus lebih dari 0</string>
+    <string name="error_tidak_ada_jasa_aktif">Belum ada daftar jasa aktif</string>
+    <string name="error_simpan_transaksi">Gagal menyimpan transaksi. Silakan coba lagi.</string>
+
+    <!-- Detail Invoice -->
+    <string name="judul_detail_invoice">Detail Invoice</string>
+    <string name="label_nomor_invoice">Nomor Invoice</string>
+    <string name="label_tanggal">Tanggal</string>
+    <string name="label_nama">Nama</string>
+    <string name="label_wa">No. WhatsApp</string>
+    <string name="no_wa_kosong">Tidak diisi</string>
+    <string name="status_wa_terkirim">Sudah dikirim ke WhatsApp</string>
+    <string name="judul_rincian_jasa">Rincian jasa</string>
+    <string name="tombol_kirim_wa">Kirim ke WA</string>
+    <string name="keterangan_wa_nonaktif">Nomor WA belum diisi. Tunjukkan invoice ini langsung ke pelanggan.</string>
+    <string name="tombol_tampilkan_layar">Tampilkan Besar di Layar</string>
+    <string name="tombol_kembali_beranda">Kembali ke Beranda</string>
+    <string name="error_invoice_tidak_ditemukan">Data invoice tidak ditemukan</string>
+    <string name="navigasi_kembali">Kembali</string>
+    <string name="saran_pelanggan_wa">%1$s (%2$s)</string>
+    <string name="item_rincian_jasa">%1$d. %2$s</string>
 </resources>

@@ -38,4 +38,22 @@ public final class FormatRupiah {
         }
         return Long.parseLong(angka);
     }
+
+    /**
+     * Memformat teks angka yang sedang diketik menjadi pemisah ribuan ("250.000").
+     * Mengembalikan "" jika tidak ada angka. Panjang digit dibatasi 12 digit.
+     */
+    public static String formatInputRibuan(String teks) {
+        if (teks == null) {
+            return "";
+        }
+        String digit = teks.replaceAll("[^0-9]", "");
+        if (digit.isEmpty()) {
+            return "";
+        }
+        if (digit.length() > 12) {
+            digit = digit.substring(0, 12);
+        }
+        return angka(Long.parseLong(digit));
+    }
 }

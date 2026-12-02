@@ -21,6 +21,17 @@ public class FormatDanNomorInvoiceTest {
     }
 
     @Test
+    public void format_input_ribuan_memasang_titik_dan_membatasi_digit() {
+        assertEquals("", FormatRupiah.formatInputRibuan(null));
+        assertEquals("", FormatRupiah.formatInputRibuan(""));
+        assertEquals("0", FormatRupiah.formatInputRibuan("0"));
+        assertEquals("250.000", FormatRupiah.formatInputRibuan("250000"));
+        assertEquals("1.250.000", FormatRupiah.formatInputRibuan("1.250.000"));
+        assertEquals("25.000", FormatRupiah.formatInputRibuan("025000"));
+        assertEquals("999.999.999.999", FormatRupiah.formatInputRibuan("999999999999123"));
+    }
+
+    @Test
     public void nomor_invoice_pertama_dan_berikutnya() {
         assertEquals("INV-20261130-001", NomorInvoiceUtil.berikutnya("20261130", null));
         assertEquals("INV-20261130-002", NomorInvoiceUtil.berikutnya("20261130", "INV-20261130-001"));
