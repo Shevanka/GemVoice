@@ -1,0 +1,518 @@
+package com.shevanka.invoiceakik.ui;
+
+import android.content.Context;
+import android.os.Bundle;
+import android.text.Editable;
+import android.text.TextWatcher;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.view.ViewGroup;
+import android.widget.ArrayAdapter;
+import android.widget.Filter;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.shevanka.invoiceakik.R;
+import com.shevanka.invoiceakik.database.DatabaseHelper;
+import com.shevanka.invoiceakik.database.JasaDao;
+import com.shevanka.invoiceakik.database.PelangganDao;
+import com.shevanka.invoiceakik.database.TransaksiDao;
+import com.shevanka.invoiceakik.model.DetailTransaksi;
+import com.shevanka.invoiceakik.model.Jasa;
+import com.shevanka.invoiceakik.model.Pelanggan;
+import com.shevanka.invoiceakik.model.Transaksi;
+import com.shevanka.invoiceakik.util.FormatRupiah;
+import com.shevanka.invoiceakik.util.NomorWaUtil;
+import com.shevanka.invoiceakik.util.TanggalUtil;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Locale;
+
+/**
+ * Layar 2 (PRD bagian 6): Form input transaksi baru.
+ * Mendukung saran nama pelanggan lama, banyak item jasa dengan harga yang
+ * bisa diubah, hapus item dengan Snackbar Urungkan, hitung total otomatis,
+ * validasi input, dan pencegahan simpan ganda.
+ */
+public class FormTransaksiActivity extends AppCompatActivity {
+
+    private PelangganDao pelangganDao;
+    private JasaDao jasaDao;
+    private TransaksiDao transaksiDao;
+
+    private View rootForm;
+    private View panelBawahSimpan;
+    private TextInputLayout layoutNamaPelanggan;
+    private MaterialAutoCompleteTextView inputNamaPelanggan;
+    private TextInputLayout layoutNoWa;
+    private TextInputEditText inputNoWa;
+    private LinearLayout daftarItemJasa;
+    private TextView teksTotal;
+    private MaterialButton tombolSimpan;
+
+    private List<Jasa> daftarJasaAktif = new ArrayList<>();
+    private final List<BarisJasa> daftarBaris = new ArrayList<>();
+    private Pelanggan pelangganTerpilih;
+    private boolean sedangMengisiSaran;
+    private boolean sedangMenyimpan;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_form_transaksi);
+
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        pelangganDao = new PelangganDao(db);
+        jasaDao = new JasaDao(db);
+        transaksiDao = new TransaksiDao(db);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        rootForm = findViewById(R.id.rootFormTransaksi);
+        panelBawahSimpan = findViewById(R.id.panelBawahSimpan);
+        layoutNamaPelanggan = findViewById(R.id.layoutNamaPelanggan);
+        inputNamaPelanggan = findViewById(R.id.inputNamaPelanggan);
+        layoutNoWa = findViewById(R.id.layoutNoWa);
+        inputNoWa = findViewById(R.id.inputNoWa);
+        daftarItemJasa = findViewById(R.id.daftarItemJasa);
+        teksTotal = findViewById(R.id.teksTotal);
+        tombolSimpan = findViewById(R.id.tombolSimpan);
+
+        TextView teksTanggal = findViewById(R.id.teksTanggalOtomatis);
+        teksTanggal.setText(getString(R.string.label_tanggal_otomatis,
+                TanggalUtil.tampil(TanggalUtil.sekarang())));
+
+        siapkanSaranPelanggan();
+
+        daftarJasaAktif = jasaDao.semuaAktif();
+
+        MaterialButton tombolTambahJasa = findViewById(R.id.tombolTambahJasa);
+        tombolTambahJasa.setOnClickListener(v -> tambahBarisJasaBaru());
+        tombolSimpan.setOnClickListener(v -> simpanTransaksi());
+
+        if (daftarJasaAktif.isEmpty()) {
+            tampilkanPesan(getString(R.string.error_tidak_ada_jasa_aktif));
+        } else {
+            tambahBarisJasaBaru();
+        }
+        perbaruiTotal();
+    }
+
+    private void siapkanSaranPelanggan() {
+        List<Pelanggan> semuaPelanggan = pelangganDao.semua();
+        PelangganSaranAdapter adapter = new PelangganSaranAdapter(this, semuaPelanggan);
+        inputNamaPelanggan.setAdapter(adapter);
+
+        inputNamaPelanggan.setOnItemClickListener((parent, view, position, id) -> {
+            Pelanggan dipilih = adapter.getItem(position);
+            if (dipilih == null) {
+                return;
+            }
+            sedangMengisiSaran = true;
+            try {
+                pelangganTerpilih = dipilih;
+                inputNamaPelanggan.setText(dipilih.getNama(), false);
+                inputNamaPelanggan.setSelection(dipilih.getNama().length());
+                inputNoWa.setText(dipilih.punyaNoWa() ? dipilih.getNoWa() : "");
+                layoutNamaPelanggan.setError(null);
+                layoutNoWa.setError(null);
+            } finally {
+                sedangMengisiSaran = false;
+            }
+        });
+
+        inputNamaPelanggan.addTextChangedListener(new TextWatcherSederhana() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                layoutNamaPelanggan.setError(null);
+                if (!sedangMengisiSaran && pelangganTerpilih != null) {
+                    String namaSekarang = s.toString().trim();
+                    if (!namaSekarang.equalsIgnoreCase(pelangganTerpilih.getNama())) {
+                        pelangganTerpilih = null;
+                    }
+                }
+            }
+        });
+
+        inputNoWa.addTextChangedListener(new TextWatcherSederhana() {
+            @Override
+            public void afterTextChanged(Editable s) {
+                layoutNoWa.setError(null);
+            }
+        });
+    }
+
+    private void tambahBarisJasaBaru() {
+        if (daftarJasaAktif.isEmpty()) {
+            tampilkanPesan(getString(R.string.error_tidak_ada_jasa_aktif));
+            return;
+        }
+        sisipkanBarisJasa(daftarBaris.size(), null);
+    }
+
+    private void sisipkanBarisJasa(int posisi, @Nullable DataBaris dataPulihan) {
+        View view = LayoutInflater.from(this).inflate(R.layout.item_form_jasa, daftarItemJasa, false);
+        BarisJasa baris = new BarisJasa(view);
+
+        ArrayAdapter<Jasa> adapterJasa = new ArrayAdapter<>(
+                this, android.R.layout.simple_dropdown_item_1line, daftarJasaAktif);
+        baris.inputJasa.setAdapter(adapterJasa);
+
+        baris.inputJasa.setOnItemClickListener((parent, itemView, pos, id) -> {
+            Jasa jasa = adapterJasa.getItem(pos);
+            if (jasa == null) {
+                return;
+            }
+            baris.jasaTerpilih = jasa;
+            baris.layoutJasa.setError(null);
+            baris.layoutHarga.setError(null);
+            baris.inputHarga.setText(FormatRupiah.angka(jasa.getHargaDasar()));
+            perbaruiTotal();
+        });
+
+        baris.inputHarga.addTextChangedListener(new PemisahRibuanWatcher(baris.inputHarga, () -> {
+            baris.layoutHarga.setError(null);
+            perbaruiTotal();
+        }));
+
+        baris.tombolHapus.setOnClickListener(v -> hapusBarisJasa(baris));
+
+        if (dataPulihan != null) {
+            baris.jasaTerpilih = dataPulihan.jasa;
+            if (dataPulihan.jasa != null) {
+                baris.inputJasa.setText(dataPulihan.jasa.getNamaJasa(), false);
+            }
+            if (!dataPulihan.hargaTeks.isEmpty()) {
+                baris.inputHarga.setText(dataPulihan.hargaTeks);
+            }
+            if (!dataPulihan.catatanTeks.isEmpty()) {
+                baris.inputCatatan.setText(dataPulihan.catatanTeks);
+            }
+        }
+
+        int posisiAman = Math.max(0, Math.min(posisi, daftarBaris.size()));
+        daftarBaris.add(posisiAman, baris);
+        daftarItemJasa.addView(view, posisiAman);
+        perbaruiNomorBaris();
+        perbaruiTotal();
+    }
+
+    private void hapusBarisJasa(BarisJasa baris) {
+        int posisi = daftarBaris.indexOf(baris);
+        if (posisi < 0) {
+            return;
+        }
+        DataBaris cadangan = new DataBaris(
+                baris.jasaTerpilih,
+                ambilTeks(baris.inputHarga),
+                ambilTeks(baris.inputCatatan));
+
+        daftarBaris.remove(posisi);
+        daftarItemJasa.removeView(baris.rootView);
+        perbaruiNomorBaris();
+        perbaruiTotal();
+
+        Snackbar.make(rootForm, R.string.snackbar_item_dihapus, Snackbar.LENGTH_LONG)
+                .setAnchorView(panelBawahSimpan)
+                .setAction(R.string.tombol_urungkan, v -> sisipkanBarisJasa(posisi, cadangan))
+                .show();
+    }
+
+    private void perbaruiNomorBaris() {
+        for (int i = 0; i < daftarBaris.size(); i++) {
+            daftarBaris.get(i).teksNomor.setText(getString(R.string.label_jasa_nomor, i + 1));
+        }
+    }
+
+    private void perbaruiTotal() {
+        long total = 0;
+        for (BarisJasa baris : daftarBaris) {
+            total += parseHargaAman(ambilTeks(baris.inputHarga));
+        }
+        teksTotal.setText(FormatRupiah.rupiah(total));
+    }
+
+    private void simpanTransaksi() {
+        if (sedangMenyimpan) {
+            return;
+        }
+
+        View fokusErrorPertama = null;
+
+        String nama = ambilTeks(inputNamaPelanggan);
+        if (nama.isEmpty()) {
+            layoutNamaPelanggan.setError(getString(R.string.error_nama_wajib));
+            fokusErrorPertama = inputNamaPelanggan;
+        } else {
+            layoutNamaPelanggan.setError(null);
+        }
+
+        String noWaInput = ambilTeks(inputNoWa);
+        String noWaNormal = null;
+        if (!noWaInput.isEmpty()) {
+            try {
+                noWaNormal = NomorWaUtil.normalisasi(noWaInput);
+                layoutNoWa.setError(null);
+            } catch (IllegalArgumentException e) {
+                layoutNoWa.setError(e.getMessage());
+                if (fokusErrorPertama == null) {
+                    fokusErrorPertama = inputNoWa;
+                }
+            }
+        } else {
+            layoutNoWa.setError(null);
+        }
+
+        if (daftarBaris.isEmpty()) {
+            tampilkanPesan(getString(R.string.error_minimal_satu_jasa));
+            if (fokusErrorPertama != null) {
+                fokusErrorPertama.requestFocus();
+            }
+            return;
+        }
+
+        Transaksi transaksi = new Transaksi();
+        boolean semuaItemValid = true;
+        for (BarisJasa baris : daftarBaris) {
+            if (baris.jasaTerpilih == null) {
+                baris.layoutJasa.setError(getString(R.string.error_jasa_belum_dipilih));
+                semuaItemValid = false;
+                if (fokusErrorPertama == null) {
+                    fokusErrorPertama = baris.inputJasa;
+                }
+            } else {
+                baris.layoutJasa.setError(null);
+            }
+
+            long harga = parseHargaAman(ambilTeks(baris.inputHarga));
+            if (harga <= 0) {
+                baris.layoutHarga.setError(getString(R.string.error_harga_tidak_valid));
+                semuaItemValid = false;
+                if (fokusErrorPertama == null) {
+                    fokusErrorPertama = baris.inputHarga;
+                }
+            } else {
+                baris.layoutHarga.setError(null);
+            }
+
+            if (baris.jasaTerpilih != null && harga > 0) {
+                DetailTransaksi detail = new DetailTransaksi(baris.jasaTerpilih);
+                detail.setHarga(harga);
+                detail.setCatatan(ambilTeks(baris.inputCatatan));
+                transaksi.tambahItem(detail);
+            }
+        }
+
+        if (fokusErrorPertama != null || !semuaItemValid || !transaksi.isValid()) {
+            if (fokusErrorPertama != null) {
+                fokusErrorPertama.requestFocus();
+            }
+            return;
+        }
+
+        Pelanggan pelanggan = siapkanPelanggan(nama, noWaNormal);
+
+        // Nonaktifkan tombol selama proses simpan agar tidak tersimpan dua kali (PRD bagian 6).
+        sedangMenyimpan = true;
+        tombolSimpan.setEnabled(false);
+        tombolSimpan.setText(R.string.tombol_menyimpan);
+
+        try {
+            Transaksi tersimpan = transaksiDao.simpanBaru(transaksi, pelanggan);
+            DetailInvoiceActivity.buka(this, tersimpan.getId());
+            finish();
+        } catch (RuntimeException e) {
+            sedangMenyimpan = false;
+            tombolSimpan.setEnabled(true);
+            tombolSimpan.setText(R.string.tombol_simpan_invoice);
+            tampilkanPesan(getString(R.string.error_simpan_transaksi));
+        }
+    }
+
+    private Pelanggan siapkanPelanggan(String nama, @Nullable String noWaNormal) {
+        if (pelangganTerpilih != null
+                && nama.equalsIgnoreCase(pelangganTerpilih.getNama())
+                && samaTeks(noWaNormal, pelangganTerpilih.getNoWa())) {
+            return pelangganTerpilih;
+        }
+        return new Pelanggan(nama, noWaNormal);
+    }
+
+    private void tampilkanPesan(String pesan) {
+        Snackbar.make(rootForm, pesan, Snackbar.LENGTH_LONG)
+                .setAnchorView(panelBawahSimpan)
+                .show();
+    }
+
+    private static String ambilTeks(TextView view) {
+        CharSequence teks = view.getText();
+        return teks == null ? "" : teks.toString().trim();
+    }
+
+    private static long parseHargaAman(String teks) {
+        try {
+            return FormatRupiah.parse(teks);
+        } catch (IllegalArgumentException e) {
+            return 0;
+        }
+    }
+
+    private static boolean samaTeks(@Nullable String a, @Nullable String b) {
+        if (a == null) {
+            return b == null;
+        }
+        return a.equals(b);
+    }
+
+    private static final class BarisJasa {
+        final View rootView;
+        final TextView teksNomor;
+        final MaterialButton tombolHapus;
+        final TextInputLayout layoutJasa;
+        final MaterialAutoCompleteTextView inputJasa;
+        final TextInputLayout layoutHarga;
+        final TextInputEditText inputHarga;
+        final TextInputEditText inputCatatan;
+        @Nullable
+        Jasa jasaTerpilih;
+
+        BarisJasa(View rootView) {
+            this.rootView = rootView;
+            this.teksNomor = rootView.findViewById(R.id.teksNomorJasa);
+            this.tombolHapus = rootView.findViewById(R.id.tombolHapusItem);
+            this.layoutJasa = rootView.findViewById(R.id.layoutPilihJasa);
+            this.inputJasa = rootView.findViewById(R.id.inputPilihJasa);
+            this.layoutHarga = rootView.findViewById(R.id.layoutHarga);
+            this.inputHarga = rootView.findViewById(R.id.inputHarga);
+            this.inputCatatan = rootView.findViewById(R.id.inputCatatan);
+        }
+    }
+
+    private static final class DataBaris {
+        @Nullable
+        final Jasa jasa;
+        final String hargaTeks;
+        final String catatanTeks;
+
+        DataBaris(@Nullable Jasa jasa, String hargaTeks, String catatanTeks) {
+            this.jasa = jasa;
+            this.hargaTeks = hargaTeks;
+            this.catatanTeks = catatanTeks;
+        }
+    }
+
+    private abstract static class TextWatcherSederhana implements TextWatcher {
+        @Override
+        public void beforeTextChanged(CharSequence s, int start, int count, int after) {
+            // Tidak diperlukan.
+        }
+
+        @Override
+        public void onTextChanged(CharSequence s, int start, int before, int count) {
+            // Tidak diperlukan.
+        }
+    }
+
+    /**
+     * Adapter saran nama pelanggan lama. Menampilkan nama (dan no WA jika ada)
+     * di daftar saran, sementara saat dipilih mengisi nama saja ke kolom input.
+     */
+    private static final class PelangganSaranAdapter extends ArrayAdapter<Pelanggan> {
+
+        private static final int BATAS_SARAN = 5;
+        private final List<Pelanggan> semua;
+        private final List<Pelanggan> tersaring = new ArrayList<>();
+
+        PelangganSaranAdapter(Context context, List<Pelanggan> semua) {
+            super(context, android.R.layout.simple_dropdown_item_1line);
+            this.semua = new ArrayList<>(semua);
+        }
+
+        @Override
+        public int getCount() {
+            return tersaring.size();
+        }
+
+        @Nullable
+        @Override
+        public Pelanggan getItem(int position) {
+            return tersaring.get(position);
+        }
+
+        @NonNull
+        @Override
+        public View getView(int position, @Nullable View convertView, @NonNull ViewGroup parent) {
+            View view = super.getView(position, convertView, parent);
+            Pelanggan p = getItem(position);
+            if (p != null && view instanceof TextView) {
+                String label = p.punyaNoWa()
+                        ? getContext().getString(R.string.saran_pelanggan_wa, p.getNama(), p.getNoWa())
+                        : p.getNama();
+                ((TextView) view).setText(label);
+            }
+            return view;
+        }
+
+        @NonNull
+        @Override
+        public Filter getFilter() {
+            return new Filter() {
+                @Override
+                protected FilterResults performFiltering(CharSequence constraint) {
+                    FilterResults hasil = new FilterResults();
+                    List<Pelanggan> cocok = new ArrayList<>();
+                    if (constraint != null) {
+                        String kunci = constraint.toString().trim().toLowerCase(Locale.ROOT);
+                        if (!kunci.isEmpty()) {
+                            for (Pelanggan p : semua) {
+                                if (p.getNama().toLowerCase(Locale.ROOT).contains(kunci)) {
+                                    cocok.add(p);
+                                    if (cocok.size() >= BATAS_SARAN) {
+                                        break;
+                                    }
+                                }
+                            }
+                        }
+                    }
+                    hasil.values = cocok;
+                    hasil.count = cocok.size();
+                    return hasil;
+                }
+
+                @Override
+                @SuppressWarnings("unchecked")
+                protected void publishResults(CharSequence constraint, FilterResults results) {
+                    tersaring.clear();
+                    if (results.values instanceof List) {
+                        tersaring.addAll((List<Pelanggan>) results.values);
+                    }
+                    if (results.count > 0) {
+                        notifyDataSetChanged();
+                    } else {
+                        notifyDataSetInvalidated();
+                    }
+                }
+
+                @Override
+                public CharSequence convertResultToString(Object resultValue) {
+                    if (resultValue instanceof Pelanggan) {
+                        return ((Pelanggan) resultValue).getNama();
+                    }
+                    return super.convertResultToString(resultValue);
+                }
+            };
+        }
+    }
+}

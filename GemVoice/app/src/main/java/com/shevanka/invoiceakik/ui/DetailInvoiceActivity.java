@@ -1,0 +1,172 @@
+package com.shevanka.invoiceakik.ui;
+
+import android.content.Context;
+import android.content.Intent;
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+import android.widget.Toast;
+
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
+import com.shevanka.invoiceakik.R;
+import com.shevanka.invoiceakik.database.DatabaseHelper;
+import com.shevanka.invoiceakik.database.PelangganDao;
+import com.shevanka.invoiceakik.database.TransaksiDao;
+import com.shevanka.invoiceakik.model.DetailTransaksi;
+import com.shevanka.invoiceakik.model.Invoice;
+import com.shevanka.invoiceakik.model.Pelanggan;
+import com.shevanka.invoiceakik.model.Transaksi;
+import com.shevanka.invoiceakik.service.InvoiceFormatter;
+import com.shevanka.invoiceakik.service.LayarSender;
+import com.shevanka.invoiceakik.service.PengirimInvoice;
+import com.shevanka.invoiceakik.service.WhatsAppSender;
+import com.shevanka.invoiceakik.util.FormatRupiah;
+import com.shevanka.invoiceakik.util.TanggalUtil;
+
+import java.util.List;
+
+/**
+ * Layar 3 (PRD bagian 6): Menampilkan detail invoice yang sudah tersimpan.
+ * Polymorphism (PRD bagian 8): pengiriman invoice memanggil PengirimInvoice.kirim(invoice),
+ * dengan WhatsAppSender jika pelanggan punya no WA atau LayarSender jika tidak.
+ */
+public class DetailInvoiceActivity extends AppCompatActivity {
+
+    public static final String EXTRA_ID_TRANSAKSI = "id_transaksi";
+
+    private TransaksiDao transaksiDao;
+    private PelangganDao pelangganDao;
+    private InvoiceFormatter formatter;
+    private Invoice invoice;
+
+    private TextView teksStatusWa;
+
+    public static void buka(Context context, long idTransaksi) {
+        Intent intent = new Intent(context, DetailInvoiceActivity.class);
+        intent.putExtra(EXTRA_ID_TRANSAKSI, idTransaksi);
+        context.startActivity(intent);
+    }
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_detail_invoice);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        DatabaseHelper db = DatabaseHelper.getInstance(this);
+        transaksiDao = new TransaksiDao(db);
+        pelangganDao = new PelangganDao(db);
+        formatter = new InvoiceFormatter(
+                getString(R.string.nama_kios),
+                getString(R.string.alamat_kios));
+
+        long idTransaksi = getIntent().getLongExtra(EXTRA_ID_TRANSAKSI, -1);
+        Transaksi transaksi = idTransaksi > 0 ? transaksiDao.cariLengkap(idTransaksi) : null;
+        Pelanggan pelanggan = transaksi != null ? pelangganDao.cariById(transaksi.getIdPelanggan()) : null;
+
+        if (transaksi == null || pelanggan == null) {
+            Toast.makeText(this, R.string.error_invoice_tidak_ditemukan, Toast.LENGTH_LONG).show();
+            finish();
+            return;
+        }
+
+        invoice = new Invoice(transaksi, pelanggan);
+        tampilkanInvoice();
+        siapkanTombolAksi();
+    }
+
+    private void tampilkanInvoice() {
+        Transaksi transaksi = invoice.getTransaksi();
+        Pelanggan pelanggan = invoice.getPelanggan();
+
+        TextView teksNoInvoice = findViewById(R.id.teksNoInvoice);
+        teksStatusWa = findViewById(R.id.teksStatusWa);
+        TextView teksTanggal = findViewById(R.id.teksTanggal);
+        TextView teksNamaPelanggan = findViewById(R.id.teksNamaPelanggan);
+        TextView teksNoWa = findViewById(R.id.teksNoWa);
+        LinearLayout daftarRincianJasa = findViewById(R.id.daftarRincianJasa);
+        TextView teksTotal = findViewById(R.id.teksTotal);
+
+        teksNoInvoice.setText(transaksi.getNoInvoice());
+        teksStatusWa.setVisibility(transaksi.isStatusKirimWa() ? View.VISIBLE : View.GONE);
+        teksTanggal.setText(TanggalUtil.tampil(transaksi.getTanggal()));
+        teksNamaPelanggan.setText(pelanggan.getNama());
+        teksNoWa.setText(pelanggan.punyaNoWa()
+                ? pelanggan.getNoWa()
+                : getString(R.string.no_wa_kosong));
+        teksTotal.setText(FormatRupiah.rupiah(transaksi.getTotal()));
+
+        daftarRincianJasa.removeAllViews();
+        LayoutInflater inflater = getLayoutInflater();
+        List<DetailTransaksi> items = transaksi.getItems();
+        for (int i = 0; i < items.size(); i++) {
+            DetailTransaksi item = items.get(i);
+            View baris = inflater.inflate(R.layout.item_detail_invoice, daftarRincianJasa, false);
+            TextView teksNamaJasa = baris.findViewById(R.id.teksNamaJasa);
+            TextView teksHargaJasa = baris.findViewById(R.id.teksHargaJasa);
+            TextView teksCatatanJasa = baris.findViewById(R.id.teksCatatanJasa);
+
+            teksNamaJasa.setText(getString(R.string.item_rincian_jasa, i + 1, item.getNamaJasa()));
+            teksHargaJasa.setText(FormatRupiah.rupiah(item.getHarga()));
+            if (item.getCatatan() != null) {
+                teksCatatanJasa.setText(item.getCatatan());
+                teksCatatanJasa.setVisibility(View.VISIBLE);
+            } else {
+                teksCatatanJasa.setVisibility(View.GONE);
+            }
+            daftarRincianJasa.addView(baris);
+        }
+    }
+
+    private void siapkanTombolAksi() {
+        MaterialButton tombolKirimWa = findViewById(R.id.tombolKirimWa);
+        TextView teksKeteranganWa = findViewById(R.id.teksKeteranganWa);
+        MaterialButton tombolTampilkanLayar = findViewById(R.id.tombolTampilkanLayar);
+        MaterialButton tombolKembaliBeranda = findViewById(R.id.tombolKembaliBeranda);
+
+        if (invoice.bisaDikirimKeWa()) {
+            tombolKirimWa.setEnabled(true);
+            teksKeteranganWa.setVisibility(View.GONE);
+            tombolTampilkanLayar.setVisibility(View.GONE);
+            tombolKirimWa.setOnClickListener(v -> {
+                PengirimInvoice pengirim = buatPengirimInvoice();
+                transaksiDao.tandaiTerkirimWa(invoice.getTransaksi().getId());
+                invoice.getTransaksi().setStatusKirimWa(true);
+                teksStatusWa.setVisibility(View.VISIBLE);
+                pengirim.kirim(invoice);
+            });
+        } else {
+            tombolKirimWa.setEnabled(false);
+            teksKeteranganWa.setVisibility(View.VISIBLE);
+            tombolTampilkanLayar.setVisibility(View.VISIBLE);
+            tombolTampilkanLayar.setOnClickListener(v -> {
+                PengirimInvoice pengirim = buatPengirimInvoice();
+                pengirim.kirim(invoice);
+            });
+        }
+
+        tombolKembaliBeranda.setOnClickListener(v -> kembaliKeBeranda());
+    }
+
+    /** Polymorphism (PRD bagian 8): memilih pengirim sesuai ketersediaan nomor WA. */
+    private PengirimInvoice buatPengirimInvoice() {
+        if (invoice.bisaDikirimKeWa()) {
+            return new WhatsAppSender(this, formatter);
+        }
+        return new LayarSender(this, formatter);
+    }
+
+    private void kembaliKeBeranda() {
+        Intent intent = new Intent(this, MainActivity.class);
+        intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
+        startActivity(intent);
+        finish();
+    }
+}

@@ -1,5 +1,6 @@
 package com.shevanka.invoiceakik.ui;
 
+import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
@@ -8,6 +9,7 @@ import android.widget.TextView;
 
 import androidx.appcompat.app.AppCompatActivity;
 
+import com.google.android.material.button.MaterialButton;
 import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.database.DatabaseHelper;
 import com.shevanka.invoiceakik.database.TransaksiDao;
@@ -18,9 +20,9 @@ import com.shevanka.invoiceakik.util.TanggalUtil;
 import java.util.List;
 
 /**
- * Beranda. Versi Minggu 2: ringkasan hari ini dan 5 transaksi terakhir
- * dari database asli. Tombol + Transaksi Baru dan Atur Jasa ditambahkan
- * setelah layarnya dibuat (Minggu 3 dan 5).
+ * Beranda. Versi Minggu 3: ringkasan hari ini, tombol + Transaksi Baru,
+ * dan 5 transaksi terakhir yang bisa diklik untuk membuka Detail Invoice.
+ * Tombol Atur Jasa dan navigasi bawah ditambahkan di Minggu 5.
  */
 public class MainActivity extends AppCompatActivity {
 
@@ -40,6 +42,10 @@ public class MainActivity extends AppCompatActivity {
         teksRingkasan = findViewById(R.id.teksRingkasan);
         teksKosongHariIni = findViewById(R.id.teksKosongHariIni);
         daftarTerakhir = findViewById(R.id.daftarTerakhir);
+
+        MaterialButton tombolTransaksiBaru = findViewById(R.id.tombolTransaksiBaru);
+        tombolTransaksiBaru.setOnClickListener(
+                v -> startActivity(new Intent(this, FormTransaksiActivity.class)));
     }
 
     @Override
@@ -75,6 +81,7 @@ public class MainActivity extends AppCompatActivity {
             ((TextView) baris.findViewById(R.id.teksKeterangan)).setText(
                     t.getNoInvoice() + " · " + TanggalUtil.tampil(t.getTanggal()));
             ((TextView) baris.findViewById(R.id.teksTotal)).setText(FormatRupiah.rupiah(t.getTotal()));
+            baris.setOnClickListener(v -> DetailInvoiceActivity.buka(this, t.getId()));
             daftarTerakhir.addView(baris);
         }
     }

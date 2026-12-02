@@ -25,8 +25,19 @@
     </style>
 
     <style name="Widget.InvoiceAkik.Button.KirimWa" parent="Widget.InvoiceAkik.Button.Utama">
-        <item name="backgroundTint">@color/wa_hijau</item>
-        <item name="android:textColor">@color/putih</item>
+        <item name="backgroundTint">@color/tombol_wa_latar</item>
+        <item name="android:textColor">@color/tombol_wa_teks</item>
+    </style>
+
+    <!-- Tombol sekunder (outline / teks): tinggi minimal 48dp, huruf 16sp. -->
+    <style name="Widget.InvoiceAkik.Button.Sekunder" parent="Widget.Material3.Button.OutlinedButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
+    </style>
+
+    <style name="Widget.InvoiceAkik.Button.Teks" parent="Widget.Material3.Button.TextButton">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
     </style>
 
 </resources>
