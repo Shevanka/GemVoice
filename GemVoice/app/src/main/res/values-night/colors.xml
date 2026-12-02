@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Versi gelap, dipakai otomatis jika HP memakai mode gelap. -->
+<resources>
+    <color name="giok">#8FC9B5</color>
+    <color name="giok_muda">#1E4236</color>
+    <color name="giok_gelap">#D3E8DF</color>
+    <color name="netral_latar">#141816</color>
+    <color name="netral_permukaan">#1C211F</color>
+    <color name="netral_teks">#E4E8E5</color>
+    <color name="netral_teks_redup">#A9B3AE</color>
+    <color name="netral_garis">#3A423E</color>
+</resources>

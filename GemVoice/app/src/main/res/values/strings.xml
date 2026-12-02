@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Invoice Kios Akik</string>
+
+    <!-- Muncul di baris pertama dan terakhir pesan invoice WA. Ganti dengan data kios asli. -->
+    <string name="nama_kios">Kios Batu Akik</string>
+    <string name="alamat_kios"></string>
+
+    <string name="judul_beranda">Beranda</string>
+    <string name="ringkasan_hari_ini">Hari ini: %1$s dari %2$d transaksi</string>
+    <string name="judul_transaksi_terakhir">Transaksi terakhir</string>
+    <string name="kosong_beranda">Belum ada transaksi hari ini.</string>
+    <string name="kosong_riwayat">Belum ada transaksi yang tersimpan.</string>
+</resources>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <style name="Theme.InvoiceAkik" parent="Theme.Material3.DayNight.NoActionBar">
+        <item name="colorPrimary">@color/giok</item>
+        <item name="colorOnPrimary">@color/netral_latar</item>
+        <item name="colorPrimaryContainer">@color/giok_muda</item>
+        <item name="colorOnPrimaryContainer">@color/giok_gelap</item>
+        <item name="colorSecondary">@color/giok</item>
+        <item name="colorOnSecondary">@color/netral_latar</item>
+        <item name="android:colorBackground">@color/netral_latar</item>
+        <item name="colorOnBackground">@color/netral_teks</item>
+        <item name="colorSurface">@color/netral_latar</item>
+        <item name="colorOnSurface">@color/netral_teks</item>
+        <item name="colorOnSurfaceVariant">@color/netral_teks_redup</item>
+        <item name="colorOutline">@color/netral_garis</item>
+        <item name="android:statusBarColor">@color/netral_latar</item>
+        <item name="android:windowLightStatusBar">@bool/status_bar_terang</item>
+    </style>
+
+    <!-- Tombol aksi utama: satu per layar, tinggi 56dp, huruf 18sp. -->
+    <style name="Widget.InvoiceAkik.Button.Utama" parent="Widget.Material3.Button">
+        <item name="android:minHeight">56dp</item>
+        <item name="android:textSize">18sp</item>
+    </style>
+
+    <style name="Widget.InvoiceAkik.Button.KirimWa" parent="Widget.InvoiceAkik.Button.Utama">
+        <item name="backgroundTint">@color/wa_hijau</item>
+        <item name="android:textColor">@color/putih</item>
+    </style>
+
+</resources>

@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Palet dari PRD bagian 6: hijau giok tua + netral hangat. Bukan ungu bawaan Material 3. -->
+<resources>
+    <color name="giok">#2F5D50</color>
+    <color name="giok_muda">#D3E8DF</color>
+    <color name="giok_gelap">#0F2E25</color>
+    <color name="netral_latar">#FAF8F4</color>
+    <color name="netral_permukaan">#FFFFFF</color>
+    <color name="netral_teks">#1F2421</color>
+    <color name="netral_teks_redup">#55605B</color>
+    <color name="netral_garis">#D9D4CB</color>
+
+    <!-- Khusus tombol Kirim ke WA. Teks putih di atasnya sekitar 5:1. -->
+    <color name="wa_hijau">#15803D</color>
+    <color name="putih">#FFFFFF</color>
+</resources>
