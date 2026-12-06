@@ -57,16 +57,17 @@ public class JasaDao extends BaseDao<Jasa> {
         return query(null, null, "aktif DESC, id_jasa ASC", null);
     }
 
-    /** Mengecek apakah nama jasa sudah dipakai jasa lain (case-insensitive). */
-    public boolean namaSudahDipakai(String namaJasa, long kecualiId) {
+    /**
+     * Mencari jasa berdasarkan nama tanpa membedakan huruf besar/kecil,
+     * termasuk jasa yang disembunyikan. Mengembalikan null jika tidak ada.
+     */
+    public Jasa cariByNama(String namaJasa) {
         if (namaJasa == null || namaJasa.trim().isEmpty()) {
-            return false;
+            return null;
         }
-        long jumlah = angkaPertama(helper.getReadableDatabase(),
-                "SELECT COUNT(*) FROM " + getNamaTabel()
-                        + " WHERE nama_jasa = ? COLLATE NOCASE AND id_jasa != ?",
-                new String[]{namaJasa.trim(), String.valueOf(kecualiId)});
-        return jumlah > 0;
+        List<Jasa> hasil = query("nama_jasa = ? COLLATE NOCASE",
+                new String[]{namaJasa.trim()}, null, "1");
+        return hasil.isEmpty() ? null : hasil.get(0);
     }
 
     /**

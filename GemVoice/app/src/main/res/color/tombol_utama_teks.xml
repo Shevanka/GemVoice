@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Teks tombol utama Detail Invoice saat memakai LayarSender (sama dengan colorOnPrimary). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/netral_teks_redup" android:state_enabled="false" />
+    <item android:color="@color/netral_latar" />
+</selector>

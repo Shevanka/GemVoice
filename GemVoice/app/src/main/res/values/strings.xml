@@ -50,8 +50,9 @@
     <string name="status_wa_terkirim">Sudah dikirim ke WhatsApp</string>
     <string name="judul_rincian_jasa">Rincian jasa</string>
     <string name="tombol_kirim_wa">Kirim ke WA</string>
-    <string name="keterangan_wa_nonaktif">Nomor WA belum diisi. Tunjukkan invoice ini langsung ke pelanggan.</string>
-    <string name="tombol_tampilkan_layar">Tampilkan Besar di Layar</string>
+    <string name="keterangan_tanpa_wa">Nomor WA belum diisi. Tunjukkan invoice ini langsung ke pelanggan.</string>
+    <string name="tombol_tunjukkan_pelanggan">Tunjukkan ke Pelanggan</string>
+    <string name="petunjuk_tutup_layar_penuh">Ketuk layar atau tekan Kembali untuk menutup.</string>
     <string name="tombol_kembali_beranda">Kembali ke Beranda</string>
     <string name="error_invoice_tidak_ditemukan">Data invoice tidak ditemukan</string>
     <string name="navigasi_kembali">Kembali</string>
@@ -104,7 +105,8 @@
     <string name="tombol_simpan">Simpan</string>
     <string name="tombol_batal">Batal</string>
     <string name="error_nama_jasa_wajib">Nama jasa wajib diisi</string>
-    <string name="error_nama_jasa_duplikat">Nama jasa sudah ada</string>
+    <string name="error_nama_jasa_duplikat">Jasa \'%1$s\' sudah ada.</string>
+    <string name="error_nama_jasa_tersembunyi">Nama ini dipakai jasa yang disembunyikan. Tekan Tampilkan pada jasa itu di daftar.</string>
     <string name="snackbar_jasa_disembunyikan">%1$s disembunyikan</string>
     <string name="snackbar_jasa_ditampilkan">%1$s ditampilkan kembali</string>
     <string name="snackbar_jasa_disimpan">Daftar jasa diperbarui</string>
