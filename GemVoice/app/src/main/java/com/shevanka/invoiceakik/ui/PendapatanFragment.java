@@ -2,6 +2,7 @@ package com.shevanka.invoiceakik.ui;
 
 import android.app.DatePickerDialog;
 import android.content.Context;
+import android.net.Uri;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.LayoutInflater;
@@ -10,6 +11,8 @@ import android.view.ViewGroup;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
@@ -19,25 +22,35 @@ import androidx.fragment.app.Fragment;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
 import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.database.DatabaseHelper;
 import com.shevanka.invoiceakik.database.TransaksiDao;
+import com.shevanka.invoiceakik.model.RekapBulanan;
 import com.shevanka.invoiceakik.model.Transaksi;
+import com.shevanka.invoiceakik.service.CsvRekapExporter;
+import com.shevanka.invoiceakik.service.PdfRekapExporter;
+import com.shevanka.invoiceakik.service.PenyeksporRekap;
 import com.shevanka.invoiceakik.util.FormatRupiah;
 import com.shevanka.invoiceakik.util.TanggalUtil;
 
+import java.io.IOException;
+import java.io.OutputStream;
+import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * Layar 5 (PRD bagian 6): Rekap pendapatan harian dan bulanan.
- * Pengguna bisa beralih antara Hari Ini dan Bulan Ini, serta mengganti
- * tanggal atau bulan untuk melihat riwayat pendapatan periode lain.
+ * Pada mode Bulanan juga menampilkan grafik pendapatan 6 bulan terakhir
+ * serta ekspor rekap bulanan ke CSV atau PDF (polymorphism PenyeksporRekap).
  */
 public class PendapatanFragment extends Fragment {
 
     private static final String STATE_MODE_BULANAN = "mode_bulanan";
     private static final String STATE_HARI_TERPILIH = "hari_terpilih";
     private static final String STATE_BULAN_TERPILIH = "bulan_terpilih";
+    private static final int JUMLAH_BULAN_GRAFIK = 6;
 
     private TransaksiDao transaksiDao;
 
@@ -47,12 +60,24 @@ public class PendapatanFragment extends Fragment {
     private TextView teksNamaPeriode;
     private TextView teksTotalPendapatan;
     private TextView teksJumlahTransaksiPeriode;
+    private View bagianBulananEkstra;
+    private GrafikPendapatanView grafikPendapatan;
     private TextView teksKosongPendapatan;
     private LinearLayout daftarTransaksiPeriode;
 
     private boolean modeBulanan;
     private String hariTerpilih;
     private String bulanTerpilih;
+
+    private final ActivityResultLauncher<String> launcherEksporCsv =
+            registerForActivityResult(
+                    new ActivityResultContracts.CreateDocument("text/csv"),
+                    uri -> jalankanEkspor(uri, new CsvRekapExporter()));
+
+    private final ActivityResultLauncher<String> launcherEksporPdf =
+            registerForActivityResult(
+                    new ActivityResultContracts.CreateDocument("application/pdf"),
+                    uri -> jalankanEkspor(uri, new PdfRekapExporter()));
 
     @Nullable
     @Override
@@ -87,6 +112,10 @@ public class PendapatanFragment extends Fragment {
         teksNamaPeriode = view.findViewById(R.id.teksNamaPeriode);
         teksTotalPendapatan = view.findViewById(R.id.teksTotalPendapatan);
         teksJumlahTransaksiPeriode = view.findViewById(R.id.teksJumlahTransaksiPeriode);
+        bagianBulananEkstra = view.findViewById(R.id.bagianBulananEkstra);
+        grafikPendapatan = view.findViewById(R.id.grafikPendapatan);
+        MaterialButton tombolEksporCsv = view.findViewById(R.id.tombolEksporCsv);
+        MaterialButton tombolEksporPdf = view.findViewById(R.id.tombolEksporPdf);
         teksKosongPendapatan = view.findViewById(R.id.teksKosongPendapatan);
         daftarTransaksiPeriode = view.findViewById(R.id.daftarTransaksiPeriode);
 
@@ -118,6 +147,11 @@ public class PendapatanFragment extends Fragment {
             }
             tampilkanData();
         });
+
+        tombolEksporCsv.setOnClickListener(v ->
+                launcherEksporCsv.launch(buatRekapBulanan().buatNamaFile("csv")));
+        tombolEksporPdf.setOnClickListener(v ->
+                launcherEksporPdf.launch(buatRekapBulanan().buatNamaFile("pdf")));
     }
 
     @Override
@@ -157,6 +191,9 @@ public class PendapatanFragment extends Fragment {
             boolean bukanBulanIni = !bulanTerpilih.equals(TanggalUtil.bulan(kini));
             tombolKembaliSekarang.setText(R.string.tombol_kembali_bulan_ini);
             tombolKembaliSekarang.setVisibility(bukanBulanIni ? View.VISIBLE : View.GONE);
+
+            bagianBulananEkstra.setVisibility(View.VISIBLE);
+            perbaruiGrafikEnamBulan();
         } else {
             namaPeriode = TanggalUtil.tampilHari(hariTerpilih);
             total = transaksiDao.totalPadaHari(hariTerpilih);
@@ -165,6 +202,8 @@ public class PendapatanFragment extends Fragment {
             boolean bukanHariIni = !hariTerpilih.equals(TanggalUtil.hari(kini));
             tombolKembaliSekarang.setText(R.string.tombol_kembali_hari_ini);
             tombolKembaliSekarang.setVisibility(bukanHariIni ? View.VISIBLE : View.GONE);
+
+            bagianBulananEkstra.setVisibility(View.GONE);
         }
 
         tombolPilihPeriode.setText(namaPeriode);
@@ -205,6 +244,52 @@ public class PendapatanFragment extends Fragment {
                     FormatRupiah.rupiah(t.getTotal()));
             baris.setOnClickListener(v -> DetailInvoiceActivity.buka(requireContext(), t.getId()));
             daftarTransaksiPeriode.addView(baris);
+        }
+    }
+
+    private void perbaruiGrafikEnamBulan() {
+        List<String> enamBulan = TanggalUtil.daftarBulanMundur(bulanTerpilih, JUMLAH_BULAN_GRAFIK);
+        Map<String, Long> totalMap = transaksiDao.totalPerBulan(
+                enamBulan.get(0), enamBulan.get(enamBulan.size() - 1));
+
+        List<GrafikPendapatanView.Batang> batangList = new ArrayList<>();
+        for (String bulan : enamBulan) {
+            Long total = totalMap.get(bulan);
+            batangList.add(new GrafikPendapatanView.Batang(
+                    TanggalUtil.tampilBulanSingkat(bulan),
+                    total == null ? 0L : total,
+                    bulan.equals(bulanTerpilih)));
+        }
+        grafikPendapatan.setData(batangList);
+    }
+
+    private RekapBulanan buatRekapBulanan() {
+        String namaPeriode = TanggalUtil.tampilBulan(bulanTerpilih);
+        long total = transaksiDao.totalPadaBulan(bulanTerpilih);
+        List<Transaksi> daftar = transaksiDao.padaBulan(bulanTerpilih);
+        return new RekapBulanan(
+                getString(R.string.nama_kios),
+                bulanTerpilih,
+                namaPeriode,
+                total,
+                daftar);
+    }
+
+    /** Polymorphism: memakai kontrak PenyeksporRekap tanpa peduli CSV atau PDF. */
+    private void jalankanEkspor(@Nullable Uri uri, PenyeksporRekap penyekspor) {
+        if (uri == null || !isAdded()) {
+            return;
+        }
+        try (OutputStream out = requireContext().getContentResolver().openOutputStream(uri)) {
+            if (out == null) {
+                throw new IOException("Tidak dapat membuka file tujuan");
+            }
+            penyekspor.ekspor(out, buatRekapBulanan());
+            Snackbar.make(requireView(), R.string.snackbar_ekspor_berhasil, Snackbar.LENGTH_SHORT)
+                    .show();
+        } catch (IOException e) {
+            Snackbar.make(requireView(), R.string.snackbar_ekspor_gagal, Snackbar.LENGTH_LONG)
+                    .show();
         }
     }
 

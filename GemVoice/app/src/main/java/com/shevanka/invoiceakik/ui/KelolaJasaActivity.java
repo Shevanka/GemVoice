@@ -1,11 +1,14 @@
 package com.shevanka.invoiceakik.ui;
 
+import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.result.ActivityResultLauncher;
+import androidx.activity.result.contract.ActivityResultContracts;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AlertDialog;
 import androidx.appcompat.app.AppCompatActivity;
@@ -21,21 +24,38 @@ import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.database.DatabaseHelper;
 import com.shevanka.invoiceakik.database.JasaDao;
 import com.shevanka.invoiceakik.model.Jasa;
+import com.shevanka.invoiceakik.service.DatabaseBackupService;
 import com.shevanka.invoiceakik.util.FormatRupiah;
+import com.shevanka.invoiceakik.util.TanggalUtil;
 
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
 import java.util.List;
 
 /**
- * Fitur F6 (PRD bagian 4 & 6): Kelola daftar jasa dan harga dasarnya.
+ * Fitur F6 (PRD bagian 4 & 6): Kelola daftar jasa dan harga dasarnya,
+ * sekaligus menyediakan cadangan (backup) dan pemulihan (restore) file database SQLite.
  * Jasa tidak dihapus permanen melainkan disembunyikan (aktif = 0) agar
  * riwayat invoice lama tetap aman.
  */
 public class KelolaJasaActivity extends AppCompatActivity {
 
     private JasaDao jasaDao;
+    private DatabaseBackupService backupService;
     private View rootView;
     private TextView teksKosongJasa;
     private LinearLayout daftarJasa;
+
+    private final ActivityResultLauncher<String> launcherBackupDb =
+            registerForActivityResult(
+                    new ActivityResultContracts.CreateDocument("application/octet-stream"),
+                    this::jalankanBackup);
+
+    private final ActivityResultLauncher<String[]> launcherRestoreDb =
+            registerForActivityResult(
+                    new ActivityResultContracts.OpenDocument(),
+                    this::konfirmasiRestore);
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -46,18 +66,73 @@ public class KelolaJasaActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         jasaDao = new JasaDao(DatabaseHelper.getInstance(this));
+        backupService = new DatabaseBackupService(this);
         rootView = findViewById(R.id.rootKelolaJasa);
         teksKosongJasa = findViewById(R.id.teksKosongJasa);
         daftarJasa = findViewById(R.id.daftarJasa);
 
         MaterialButton tombolTambah = findViewById(R.id.tombolTambahJasaBaru);
         tombolTambah.setOnClickListener(v -> tampilkanDialogJasa(null));
+
+        MaterialButton tombolCadangkan = findViewById(R.id.tombolCadangkanDb);
+        tombolCadangkan.setOnClickListener(v -> {
+            String kodeTanggal = TanggalUtil.kodeTanggal(TanggalUtil.sekarang());
+            launcherBackupDb.launch("backup-invoice-akik-" + kodeTanggal + ".db");
+        });
+
+        MaterialButton tombolPulihkan = findViewById(R.id.tombolPulihkanDb);
+        tombolPulihkan.setOnClickListener(v -> launcherRestoreDb.launch(new String[]{"*/*"}));
     }
 
     @Override
     protected void onResume() {
         super.onResume();
         muatDaftarJasa();
+    }
+
+    private void jalankanBackup(@Nullable Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        try (OutputStream out = getContentResolver().openOutputStream(uri)) {
+            if (out == null) {
+                throw new IOException("Tidak dapat membuka lokasi tujuan");
+            }
+            backupService.backup(out);
+            Snackbar.make(rootView, R.string.snackbar_backup_berhasil, Snackbar.LENGTH_SHORT)
+                    .show();
+        } catch (IOException e) {
+            Snackbar.make(rootView, R.string.snackbar_backup_gagal, Snackbar.LENGTH_LONG).show();
+        }
+    }
+
+    private void konfirmasiRestore(@Nullable Uri uri) {
+        if (uri == null) {
+            return;
+        }
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.judul_konfirmasi_pulihkan)
+                .setMessage(R.string.pesan_konfirmasi_pulihkan)
+                .setNegativeButton(R.string.tombol_batal, null)
+                .setPositiveButton(R.string.tombol_lanjut_pulihkan, (d, w) -> jalankanRestore(uri))
+                .show();
+    }
+
+    private void jalankanRestore(Uri uri) {
+        try (InputStream in = getContentResolver().openInputStream(uri)) {
+            if (in == null) {
+                throw new IOException("Tidak dapat membaca file cadangan");
+            }
+            backupService.restore(in);
+            muatDaftarJasa();
+            Snackbar.make(rootView, R.string.snackbar_restore_berhasil, Snackbar.LENGTH_LONG)
+                    .show();
+        } catch (IllegalArgumentException | IOException e) {
+            String pesan = e.getMessage() == null ? "file tidak valid" : e.getMessage();
+            Snackbar.make(rootView,
+                    getString(R.string.snackbar_restore_gagal, pesan),
+                    Snackbar.LENGTH_LONG).show();
+        }
     }
 
     private void muatDaftarJasa() {

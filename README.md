@@ -17,6 +17,9 @@ Proyek ini dibuat untuk pemakaian harian pemilik kios sekaligus sebagai projek U
 | **F5** | Rekap Pendapatan | Ringkasan pendapatan **Hari Ini** dan **Bulan Ini**, navigasi tanggal/bulan (termasuk pemilih tanggal dan pemilih bulan/tahun), serta daftar transaksi pada periode terpilih |
 | **F6** | Kelola Jasa | Tambah, ubah, **Sembunyikan** (`aktif = 0`, tidak menghapus riwayat invoice lama) dengan tombol **Urungkan**, dan **Tampilkan** kembali jenis jasa serta harga dasarnya |
 | **Opsional** | Status Pesanan & Uang Muka (DP) | Lacak status **Dikerjakan / Selesai / Diambil** (termasuk daftar *Pesanan belum diambil* di Beranda), catat **Uang Muka (DP)** dengan hitung **Sisa Pembayaran** otomatis, tombol **Tandai Lunas**, serta rincian DP/Sisa otomatis di pesan WhatsApp |
+| **Opsional** | Grafik Pendapatan Bulanan | Grafik batang *"Pendapatan per bulan, 6 bulan terakhir"* di layar Pendapatan (digambar langsung di `Canvas`, mendukung `DayNight`, tanpa library tambahan) |
+| **Opsional** | Ekspor Rekap CSV & PDF | Ekspor rekap pendapatan bulanan ke **CSV** (UTF-8 BOM, rapi di Excel) dan **PDF A4** (via `android.graphics.pdf.PdfDocument`) lewat Storage Access Framework |
+| **Opsional** | Backup & Restore Database | Simpan cadangan file `invoice_akik.db` dan pulihkan kembali dengan validasi header SQLite, integrity check (`PRAGMA quick_check`), dan pengecekan 4 tabel utama |
 
 ### Layar Aplikasi
 
@@ -26,22 +29,22 @@ Navigasi bawah (`BottomNavigationView` dengan label selalu tampil) terdiri dari 
 2. **Form Transaksi** — Input cepat 1 layar dengan pemisah ribuan otomatis (`250.000`), pilihan status pesanan, uang muka (DP) opsional dengan pratinjau sisa pembayaran, validasi lengkap, dan pencegahan simpan ganda.
 3. **Detail Invoice** — Nomor invoice, tanggal, data pelanggan, rincian jasa + catatan, total + rincian DP/sisa, tombol ubah status (**Dikerjakan / Selesai / Diambil**), tombol **Tandai Lunas**, tombol **Kirim ke WA** (hijau WA `#15803D`), serta **Kembali ke Beranda**.
 4. **Pelanggan** & **Riwayat Pelanggan** — Pencarian pelanggan, jumlah transaksi per pelanggan, edit data pelanggan, dan daftar riwayat transaksi.
-5. **Pendapatan** — Rekap harian/bulanan dengan pemilih periode, ringkasan sisa pembayaran belum lunas, dan daftar transaksi.
-6. **Atur Jasa** — Manajemen daftar jasa awal (*Buat cincin*, *Patri*, *Cuci*, *Patri + cuci*) dan jasa tambahan.
+5. **Pendapatan** — Rekap harian/bulanan dengan pemilih periode, grafik batang 6 bulan terakhir, tombol **Ekspor CSV** & **Ekspor PDF**, ringkasan sisa pembayaran belum lunas, dan daftar transaksi.
+6. **Atur Jasa** — Manajemen daftar jasa awal (*Buat cincin*, *Patri*, *Cuci*, *Patri + cuci*), jasa tambahan, serta **Cadangan Database** (*Backup & Restore* `.db`).
 
 ---
 
 ## Penerapan Konsep OOP
 
-Keempat pilar OOP diterapkan langsung pada arsitektur inti aplikasi dalam 3 hierarki utama: **Model (`Entitas`)**, **Akses Database (`BaseDao`)**, dan **Pengirim Invoice (`PengirimInvoice`)**.
+Keempat pilar OOP diterapkan langsung pada arsitektur inti aplikasi dalam hierarki **Model (`Entitas`)**, **Akses Database (`BaseDao`)**, **Pengirim Invoice (`PengirimInvoice`)**, dan **Penyekspor Rekap (`PenyeksporRekap`)**.
 
 | Konsep OOP | Lokasi di Kode | Penjelasan |
 | --- | --- | --- |
-| **Encapsulation** | `model/Pelanggan.java`, `model/Jasa.java`, `model/DetailTransaksi.java`, `model/Transaksi.java`, `model/StatusPesanan.java` | Seluruh atribut `private` dan diakses melalui getter/setter dengan validasi domain (`setHarga()` menolak `<= 0`, `setNama()` menolak kosong, `setNoWa()` menormalisasi `08xxx` ke `628xxx`, `setUangMuka()` menolak negatif dan `isValid()` menolak `uangMuka > total`, `getItems()` mengembalikan `Collections.unmodifiableList(...)`). |
+| **Encapsulation** | `model/Pelanggan.java`, `model/Jasa.java`, `model/DetailTransaksi.java`, `model/Transaksi.java`, `model/StatusPesanan.java`, `model/RekapBulanan.java` | Seluruh atribut `private` dan diakses melalui getter/setter dengan validasi domain (`setHarga()` menolak `<= 0`, `setNama()` menolak kosong, `setNoWa()` menormalisasi `08xxx` ke `628xxx`, `setUangMuka()` menolak negatif dan `isValid()` menolak `uangMuka > total`, `getItems()` mengembalikan `Collections.unmodifiableList(...)`). |
 | **Inheritance** | `Pelanggan`, `Jasa`, `Transaksi`, `DetailTransaksi` `extends Entitas`; `PelangganDao`, `JasaDao`, `TransaksiDao` `extends BaseDao<T>` | Atribut `id`, method `isBaru()`, serta operasi CRUD umum (`simpan`, `cariById`, `semua`, `hapus`) ditulis sekali di kelas induk. |
-| **Polymorphism** | `Entitas.isValid()` dan `PengirimInvoice.kirim(Invoice)` (`WhatsAppSender`, `LayarSender`) | Method yang sama berperilaku berbeda sesuai kelas konkretnya. `DetailInvoiceActivity` cukup memanggil `pengirim.kirim(invoice)` tanpa bercabang pada logika pengiriman. |
-| **Abstraction** | Abstract class `Entitas`, abstract class `BaseDao<T>`, interface `PengirimInvoice` | Kontrak menetapkan *apa* yang wajib tersedia (`isValid()`, mapping `dariCursor()`/`keContentValues()`, `kirim()`), sementara implementasi *bagaimana* ditulis di kelas turunan. |
-| **Composition** | `Transaksi` memiliki `List<DetailTransaksi>`; `Invoice` menggabungkan `Transaksi` + `Pelanggan` | Total transaksi dihitung dari seluruh item melalui `hitungTotal()` dan sisa pembayaran melalui `getSisaPembayaran()`, bukan diketik manual. |
+| **Polymorphism** | `Entitas.isValid()`, `PengirimInvoice.kirim(Invoice)` (`WhatsAppSender`, `LayarSender`), dan `PenyeksporRekap.ekspor(OutputStream, RekapBulanan)` (`CsvRekapExporter`, `PdfRekapExporter`) | Method yang sama berperilaku berbeda sesuai kelas konkretnya. `DetailInvoiceActivity` memanggil `pengirim.kirim(invoice)`, dan `PendapatanFragment` memanggil `penyekspor.ekspor(out, rekap)` tanpa bercabang pada formatnya. |
+| **Abstraction** | Abstract class `Entitas`, abstract class `BaseDao<T>`, interface `PengirimInvoice`, interface `PenyeksporRekap` | Kontrak menetapkan *apa* yang wajib tersedia (`isValid()`, mapping `dariCursor()`/`keContentValues()`, `kirim()`, `ekspor()`), sementara implementasi *bagaimana* ditulis di kelas turunan. |
+| **Composition** | `Transaksi` memiliki `List<DetailTransaksi>`; `Invoice` menggabungkan `Transaksi` + `Pelanggan`; `RekapBulanan` merangkum daftar `Transaksi` | Total transaksi dihitung dari seluruh item melalui `hitungTotal()` dan sisa pembayaran melalui `getSisaPembayaran()`, bukan diketik manual. |
 
 ### Contoh Polymorphism di `DetailInvoiceActivity`
 
@@ -57,7 +60,7 @@ private PengirimInvoice buatPengirimInvoice() {
 }
 ```
 
-### Class Diagram (3 Hierarki Utama)
+### Class Diagram
 
 ```mermaid
 classDiagram
@@ -164,6 +167,7 @@ classDiagram
         +belumDiambil() List~Transaksi~
         +padaHari(String) List~Transaksi~
         +padaBulan(String) List~Transaksi~
+        +totalPerBulan(String, String) Map~String, Long~
         +ubahStatusPesanan(long, StatusPesanan) void
         +lunasi(long) void
         +tandaiTerkirimWa(long) void
@@ -188,6 +192,24 @@ classDiagram
 
     PengirimInvoice <|.. WhatsAppSender
     PengirimInvoice <|.. LayarSender
+
+    class PenyeksporRekap {
+        <<interface>>
+        +getMimeType() String
+        +getEkstensi() String
+        +ekspor(OutputStream, RekapBulanan) void
+    }
+
+    class CsvRekapExporter {
+        +ekspor(OutputStream, RekapBulanan) void
+    }
+
+    class PdfRekapExporter {
+        +ekspor(OutputStream, RekapBulanan) void
+    }
+
+    PenyeksporRekap <|.. CsvRekapExporter
+    PenyeksporRekap <|.. PdfRekapExporter
 ```
 
 ---
@@ -241,16 +263,19 @@ erDiagram
 GemVoice/
 └── app/src/
     ├── main/java/com/shevanka/invoiceakik/
-    │   ├── model/      # Entitas, Pelanggan, Jasa, Transaksi, DetailTransaksi, Invoice
+    │   ├── model/      # Entitas, Pelanggan, Jasa, Transaksi, DetailTransaksi, Invoice,
+    │   │               # StatusPesanan, RekapBulanan
     │   ├── database/   # DatabaseHelper, BaseDao, PelangganDao, JasaDao, TransaksiDao
-    │   ├── service/    # PengirimInvoice, WhatsAppSender, LayarSender, InvoiceFormatter
+    │   ├── service/    # PengirimInvoice, WhatsAppSender, LayarSender, InvoiceFormatter,
+    │   │               # PenyeksporRekap, CsvRekapExporter, PdfRekapExporter, DatabaseBackupService
     │   ├── ui/         # MainActivity, BerandaFragment, PelangganFragment, PendapatanFragment,
     │   │               # FormTransaksiActivity, DetailInvoiceActivity, RiwayatPelangganActivity,
-    │   │               # KelolaJasaActivity, PelangganAdapter, PemisahRibuanWatcher
+    │   │               # KelolaJasaActivity, PelangganAdapter, BarisTransaksiBinder,
+    │   │               # GrafikPendapatanView, PemisahRibuanWatcher
     │   └── util/       # FormatRupiah, NomorInvoiceUtil, NomorWaUtil, TanggalUtil
     └── test/java/com/shevanka/invoiceakik/
         ├── model/      # TransaksiTest
-        ├── service/    # InvoiceFormatterTest
+        ├── service/    # InvoiceFormatterTest, RekapDanBackupTest
         └── util/       # FormatDanNomorInvoiceTest, NomorWaUtilTest
 ```
 

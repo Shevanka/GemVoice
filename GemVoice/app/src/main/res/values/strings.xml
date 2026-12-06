@@ -129,4 +129,24 @@
     <string name="judul_pesanan_belum_diambil">Pesanan belum diambil (%1$d)</string>
     <string name="status_baris_dengan_sisa">%1$s · Sisa %2$s</string>
     <string name="ringkasan_periode_dengan_sisa">%1$d transaksi · Belum lunas %2$s</string>
+
+    <!-- Grafik & Ekspor Rekap Bulanan -->
+    <string name="judul_grafik_pendapatan">Pendapatan per bulan, 6 bulan terakhir</string>
+    <string name="tombol_ekspor_csv">Ekspor CSV</string>
+    <string name="tombol_ekspor_pdf">Ekspor PDF</string>
+    <string name="snackbar_ekspor_berhasil">Rekap bulanan berhasil disimpan</string>
+    <string name="snackbar_ekspor_gagal">Gagal menyimpan rekap bulanan</string>
+
+    <!-- Cadangan & Pulihkan Database -->
+    <string name="judul_cadangan_data">Cadangan Database</string>
+    <string name="keterangan_cadangan_data">Simpan salinan file database agar riwayat pelanggan dan transaksi tetap aman saat ganti HP.</string>
+    <string name="tombol_cadangkan_db">Cadangkan (.db)</string>
+    <string name="tombol_pulihkan_db">Pulihkan (.db)</string>
+    <string name="judul_konfirmasi_pulihkan">Pulihkan Database?</string>
+    <string name="pesan_konfirmasi_pulihkan">Data saat ini akan diganti dengan isi file cadangan yang dipilih. Pastikan Anda sudah mencadangkan data terbaru.</string>
+    <string name="tombol_lanjut_pulihkan">Pulihkan</string>
+    <string name="snackbar_backup_berhasil">Cadangan database berhasil disimpan</string>
+    <string name="snackbar_backup_gagal">Gagal menyimpan cadangan database</string>
+    <string name="snackbar_restore_berhasil">Database berhasil dipulihkan</string>
+    <string name="snackbar_restore_gagal">Gagal memulihkan database: %1$s</string>
 </resources>

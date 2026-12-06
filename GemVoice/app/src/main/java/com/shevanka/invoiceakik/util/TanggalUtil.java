@@ -3,8 +3,10 @@ package com.shevanka.invoiceakik.util;
 import java.text.DateFormatSymbols;
 import java.text.ParseException;
 import java.text.SimpleDateFormat;
+import java.util.ArrayList;
 import java.util.Calendar;
 import java.util.Date;
+import java.util.List;
 import java.util.Locale;
 
 /**
@@ -17,6 +19,10 @@ public final class TanggalUtil {
     private static final String FORMAT_HARI = "yyyy-MM-dd";
     private static final String FORMAT_BULAN = "yyyy-MM";
     private static final Locale INDONESIA = Locale.forLanguageTag("id-ID");
+    private static final String[] BULAN_SINGKAT = {
+            "Jan", "Feb", "Mar", "Apr", "Mei", "Jun",
+            "Jul", "Agu", "Sep", "Okt", "Nov", "Des"
+    };
 
     private TanggalUtil() {
     }
@@ -107,6 +113,27 @@ public final class TanggalUtil {
         String[] bulan = new DateFormatSymbols(INDONESIA).getMonths();
         String[] hasil = new String[12];
         System.arraycopy(bulan, 0, hasil, 0, 12);
+        return hasil;
+    }
+
+    /** "2026-11" menjadi "Nov", untuk label grafik batang. */
+    public static String tampilBulanSingkat(String bulanDb) {
+        int indeks = bulanKeDari(bulanDb) - 1;
+        if (indeks < 0 || indeks >= BULAN_SINGKAT.length) {
+            throw new IllegalArgumentException("Bulan tidak valid: " + bulanDb);
+        }
+        return BULAN_SINGKAT[indeks];
+    }
+
+    /**
+     * Menghasilkan daftar sejumlah bulan secara kronologis berakhir pada bulanAkhir
+     * (misalnya 6 bulan terakhir untuk grafik pendapatan bulanan).
+     */
+    public static List<String> daftarBulanMundur(String bulanAkhir, int jumlah) {
+        List<String> hasil = new ArrayList<>();
+        for (int i = jumlah - 1; i >= 0; i--) {
+            hasil.add(geserBulan(bulanAkhir, -i));
+        }
         return hasil;
     }
 
