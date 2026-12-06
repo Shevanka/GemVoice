@@ -66,4 +66,9 @@ public class FormatDanNomorInvoiceTest {
         assertEquals("Januari", namaBulan[0]);
         assertEquals("Desember", namaBulan[11]);
     }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void tanggal_tidak_valid_ditolak() {
+        TanggalUtil.tampilHari("2026-02-30");
+    }
 }

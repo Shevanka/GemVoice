@@ -7,6 +7,7 @@ import android.view.ViewGroup;
 import android.widget.TextView;
 
 import androidx.annotation.NonNull;
+import androidx.recyclerview.widget.DiffUtil;
 import androidx.recyclerview.widget.RecyclerView;
 
 import com.shevanka.invoiceakik.R;
@@ -14,8 +15,10 @@ import com.shevanka.invoiceakik.model.Pelanggan;
 
 import java.util.ArrayList;
 import java.util.Collections;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.Objects;
 
 /** Adapter daftar pelanggan untuk RecyclerView di Layar Pelanggan. */
 public class PelangganAdapter extends RecyclerView.Adapter<PelangganAdapter.ViewHolder> {
@@ -32,11 +35,41 @@ public class PelangganAdapter extends RecyclerView.Adapter<PelangganAdapter.View
         this.listener = listener;
     }
 
-    public void perbaruiData(List<Pelanggan> baru, Map<Long, Long> jumlahTransaksi) {
+    public void perbaruiData(List<Pelanggan> baru, Map<Long, Long> jumlahTransaksiBaru) {
+        List<Pelanggan> daftarLama = new ArrayList<>(daftar);
+        Map<Long, Long> jumlahLama = new HashMap<>(jumlahTransaksiPerPelanggan);
+        Map<Long, Long> jumlahBaru = new HashMap<>(jumlahTransaksiBaru);
+
+        DiffUtil.DiffResult diff = DiffUtil.calculateDiff(new DiffUtil.Callback() {
+            @Override
+            public int getOldListSize() {
+                return daftarLama.size();
+            }
+
+            @Override
+            public int getNewListSize() {
+                return baru.size();
+            }
+
+            @Override
+            public boolean areItemsTheSame(int oldPos, int newPos) {
+                return daftarLama.get(oldPos).getId() == baru.get(newPos).getId();
+            }
+
+            @Override
+            public boolean areContentsTheSame(int oldPos, int newPos) {
+                Pelanggan lama = daftarLama.get(oldPos);
+                Pelanggan itemBaru = baru.get(newPos);
+                return Objects.equals(lama.getNama(), itemBaru.getNama())
+                        && Objects.equals(lama.getNoWa(), itemBaru.getNoWa())
+                        && Objects.equals(jumlahLama.get(lama.getId()), jumlahBaru.get(itemBaru.getId()));
+            }
+        });
+
         daftar.clear();
         daftar.addAll(baru);
-        jumlahTransaksiPerPelanggan = jumlahTransaksi;
-        notifyDataSetChanged();
+        jumlahTransaksiPerPelanggan = jumlahBaru;
+        diff.dispatchUpdatesTo(this);
     }
 
     @NonNull

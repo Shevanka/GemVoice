@@ -247,6 +247,9 @@ public class PendapatanFragment extends Fragment {
                     tombol.setText(namaBulan[indeks]);
                     tombol.setTextSize(TypedValue.COMPLEX_UNIT_SP, 16);
                     tombol.setMinHeight(dpKePx(context, 48));
+                    tombol.setMaxLines(2);
+                    int padH = dpKePx(context, 8);
+                    tombol.setPadding(padH, tombol.getPaddingTop(), padH, tombol.getPaddingBottom());
                     if (sedangDipilih) {
                         tombol.setBackgroundTintList(
                                 ContextCompat.getColorStateList(context, R.color.giok_muda));
