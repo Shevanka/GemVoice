@@ -23,7 +23,9 @@ import com.google.android.material.textfield.TextInputLayout;
 import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.database.DatabaseHelper;
 import com.shevanka.invoiceakik.database.JasaDao;
+import com.shevanka.invoiceakik.database.ProfilKiosStore;
 import com.shevanka.invoiceakik.model.Jasa;
+import com.shevanka.invoiceakik.model.ProfilKios;
 import com.shevanka.invoiceakik.service.DatabaseBackupService;
 import com.shevanka.invoiceakik.util.FormatRupiah;
 import com.shevanka.invoiceakik.util.TanggalUtil;
@@ -35,17 +37,20 @@ import java.util.List;
 
 /**
  * Fitur F6 (PRD bagian 4 & 6): Kelola daftar jasa dan harga dasarnya,
- * sekaligus menyediakan cadangan (backup) dan pemulihan (restore) file database SQLite.
+ * pengaturan profil kios (nama & alamat), serta cadangan/pemulihan database SQLite.
  * Jasa tidak dihapus permanen melainkan disembunyikan (aktif = 0) agar
  * riwayat invoice lama tetap aman.
  */
 public class KelolaJasaActivity extends AppCompatActivity {
 
     private JasaDao jasaDao;
+    private ProfilKiosStore profilKiosStore;
     private DatabaseBackupService backupService;
     private View rootView;
     private TextView teksKosongJasa;
     private LinearLayout daftarJasa;
+    private TextView teksNamaKiosProfil;
+    private TextView teksAlamatKiosProfil;
 
     private final ActivityResultLauncher<String> launcherBackupDb =
             registerForActivityResult(
@@ -66,13 +71,19 @@ public class KelolaJasaActivity extends AppCompatActivity {
         toolbar.setNavigationOnClickListener(v -> finish());
 
         jasaDao = new JasaDao(DatabaseHelper.getInstance(this));
+        profilKiosStore = new ProfilKiosStore(this);
         backupService = new DatabaseBackupService(this);
         rootView = findViewById(R.id.rootKelolaJasa);
         teksKosongJasa = findViewById(R.id.teksKosongJasa);
         daftarJasa = findViewById(R.id.daftarJasa);
+        teksNamaKiosProfil = findViewById(R.id.teksNamaKiosProfil);
+        teksAlamatKiosProfil = findViewById(R.id.teksAlamatKiosProfil);
 
         MaterialButton tombolTambah = findViewById(R.id.tombolTambahJasaBaru);
         tombolTambah.setOnClickListener(v -> tampilkanDialogJasa(null));
+
+        MaterialButton tombolUbahProfil = findViewById(R.id.tombolUbahProfilKios);
+        tombolUbahProfil.setOnClickListener(v -> tampilkanDialogProfilKios());
 
         MaterialButton tombolCadangkan = findViewById(R.id.tombolCadangkanDb);
         tombolCadangkan.setOnClickListener(v -> {
@@ -88,6 +99,53 @@ public class KelolaJasaActivity extends AppCompatActivity {
     protected void onResume() {
         super.onResume();
         muatDaftarJasa();
+        tampilkanProfilKios();
+    }
+
+    private void tampilkanProfilKios() {
+        ProfilKios profil = profilKiosStore.muat();
+        teksNamaKiosProfil.setText(profil.getNamaKios());
+        teksAlamatKiosProfil.setText(profil.punyaAlamat()
+                ? profil.getAlamatKios()
+                : getString(R.string.alamat_kios_kosong));
+    }
+
+    private void tampilkanDialogProfilKios() {
+        ProfilKios profilSaatIni = profilKiosStore.muat();
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_profil_kios, null);
+        TextInputLayout layoutNama = dialogView.findViewById(R.id.layoutNamaKiosDialog);
+        TextInputEditText inputNama = dialogView.findViewById(R.id.inputNamaKiosDialog);
+        TextInputEditText inputAlamat = dialogView.findViewById(R.id.inputAlamatKiosDialog);
+
+        inputNama.setText(profilSaatIni.getNamaKios());
+        if (profilSaatIni.punyaAlamat()) {
+            inputAlamat.setText(profilSaatIni.getAlamatKios());
+        }
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.judul_dialog_profil_kios)
+                .setView(dialogView)
+                .setNegativeButton(R.string.tombol_batal, null)
+                .setPositiveButton(R.string.tombol_simpan, null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String nama = ambilTeks(inputNama);
+                    String alamat = ambilTeks(inputAlamat);
+                    if (nama.isEmpty()) {
+                        layoutNama.setError(getString(R.string.error_nama_kios_wajib));
+                        return;
+                    }
+                    layoutNama.setError(null);
+                    profilKiosStore.simpan(new ProfilKios(nama, alamat));
+                    dialog.dismiss();
+                    tampilkanProfilKios();
+                    Snackbar.make(rootView, R.string.snackbar_profil_kios_disimpan, Snackbar.LENGTH_SHORT)
+                            .show();
+                }));
+
+        dialog.show();
     }
 
     private void jalankanBackup(@Nullable Uri uri) {

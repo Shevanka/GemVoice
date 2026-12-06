@@ -18,6 +18,7 @@ import com.google.android.material.snackbar.Snackbar;
 import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.database.DatabaseHelper;
 import com.shevanka.invoiceakik.database.PelangganDao;
+import com.shevanka.invoiceakik.database.ProfilKiosStore;
 import com.shevanka.invoiceakik.database.TransaksiDao;
 import com.shevanka.invoiceakik.model.DetailTransaksi;
 import com.shevanka.invoiceakik.model.Invoice;
@@ -82,9 +83,7 @@ public class DetailInvoiceActivity extends AppCompatActivity {
         DatabaseHelper db = DatabaseHelper.getInstance(this);
         transaksiDao = new TransaksiDao(db);
         pelangganDao = new PelangganDao(db);
-        formatter = new InvoiceFormatter(
-                getString(R.string.nama_kios),
-                getString(R.string.alamat_kios));
+        formatter = new InvoiceFormatter(new ProfilKiosStore(this).muat());
 
         long idTransaksi = getIntent().getLongExtra(EXTRA_ID_TRANSAKSI, -1);
         Transaksi transaksi = idTransaksi > 0 ? transaksiDao.cariLengkap(idTransaksi) : null;
