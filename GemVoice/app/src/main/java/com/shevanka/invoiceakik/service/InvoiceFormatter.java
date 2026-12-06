@@ -42,7 +42,18 @@ public class InvoiceFormatter {
             }
         }
 
-        sb.append("\n*TOTAL: ").append(FormatRupiah.rupiah(transaksi.getTotal())).append("*\n\n");
+        sb.append("\n*TOTAL: ").append(FormatRupiah.rupiah(transaksi.getTotal())).append("*\n");
+        if (transaksi.punyaUangMuka()) {
+            if (transaksi.isLunas()) {
+                sb.append("Pembayaran: Lunas\n");
+            } else {
+                sb.append("Uang Muka (DP): ")
+                        .append(FormatRupiah.rupiah(transaksi.getUangMuka())).append('\n');
+                sb.append("*Sisa Pembayaran: ")
+                        .append(FormatRupiah.rupiah(transaksi.getSisaPembayaran())).append("*\n");
+            }
+        }
+        sb.append('\n');
         sb.append("Terima kasih sudah mempercayakan batu akik Anda kepada kami.");
         if (alamatKios != null && !alamatKios.trim().isEmpty()) {
             sb.append('\n').append(alamatKios.trim());

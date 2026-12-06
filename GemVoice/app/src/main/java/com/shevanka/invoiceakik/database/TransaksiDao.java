@@ -6,6 +6,7 @@ import android.database.sqlite.SQLiteDatabase;
 
 import com.shevanka.invoiceakik.model.DetailTransaksi;
 import com.shevanka.invoiceakik.model.Pelanggan;
+import com.shevanka.invoiceakik.model.StatusPesanan;
 import com.shevanka.invoiceakik.model.Transaksi;
 import com.shevanka.invoiceakik.util.NomorInvoiceUtil;
 import com.shevanka.invoiceakik.util.TanggalUtil;
@@ -50,6 +51,8 @@ public class TransaksiDao extends BaseDao<Transaksi> {
         t.setTotal(angka(cursor, "total"));
         t.setTanggal(teks(cursor, "tanggal"));
         t.setStatusKirimWa(angka(cursor, "status_kirim_wa") == 1);
+        t.setStatusPesanan(StatusPesanan.dariKode(teks(cursor, "status_pesanan")));
+        t.setUangMuka(angka(cursor, "uang_muka"));
         int kolomNama = cursor.getColumnIndex("nama_pelanggan");
         if (kolomNama >= 0) {
             t.setNamaPelanggan(cursor.getString(kolomNama));
@@ -65,6 +68,8 @@ public class TransaksiDao extends BaseDao<Transaksi> {
         values.put("total", t.hitungTotal());
         values.put("tanggal", t.getTanggal());
         values.put("status_kirim_wa", t.isStatusKirimWa() ? 1 : 0);
+        values.put("status_pesanan", t.getStatusPesanan().getKode());
+        values.put("uang_muka", t.getUangMuka());
         return values;
     }
 
@@ -214,6 +219,29 @@ public class TransaksiDao extends BaseDao<Transaksi> {
         values.put("status_kirim_wa", 1);
         helper.getWritableDatabase().update(getNamaTabel(), values,
                 "id_transaksi = ?", idSebagaiArg(idTransaksi));
+    }
+
+    /** Pesanan yang masih Dikerjakan atau Selesai (belum Diambil pelanggan). */
+    public List<Transaksi> belumDiambil() {
+        return queryDenganNama("WHERE t.status_pesanan != ?",
+                new String[]{StatusPesanan.DIAMBIL.getKode()}, null);
+    }
+
+    public void ubahStatusPesanan(long idTransaksi, StatusPesanan status) {
+        if (status == null) {
+            throw new IllegalArgumentException("Status pesanan wajib dipilih");
+        }
+        ContentValues values = new ContentValues();
+        values.put("status_pesanan", status.getKode());
+        helper.getWritableDatabase().update(getNamaTabel(), values,
+                "id_transaksi = ?", idSebagaiArg(idTransaksi));
+    }
+
+    /** Menandai sisa pembayaran DP sudah dilunasi (uang_muka = total). */
+    public void lunasi(long idTransaksi) {
+        helper.getWritableDatabase().execSQL(
+                "UPDATE " + getNamaTabel() + " SET uang_muka = total WHERE id_transaksi = ?",
+                new Object[]{idTransaksi});
     }
 
     private List<Transaksi> queryDenganNama(String where, String[] args, String limit) {

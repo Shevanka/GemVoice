@@ -18,6 +18,7 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
@@ -30,6 +31,7 @@ import com.shevanka.invoiceakik.database.TransaksiDao;
 import com.shevanka.invoiceakik.model.DetailTransaksi;
 import com.shevanka.invoiceakik.model.Jasa;
 import com.shevanka.invoiceakik.model.Pelanggan;
+import com.shevanka.invoiceakik.model.StatusPesanan;
 import com.shevanka.invoiceakik.model.Transaksi;
 import com.shevanka.invoiceakik.util.FormatRupiah;
 import com.shevanka.invoiceakik.util.NomorWaUtil;
@@ -42,7 +44,8 @@ import java.util.Locale;
 /**
  * Layar 2 (PRD bagian 6): Form input transaksi baru.
  * Mendukung saran nama pelanggan lama, banyak item jasa dengan harga yang
- * bisa diubah, hapus item dengan Snackbar Urungkan, hitung total otomatis,
+ * bisa diubah, hapus item dengan Snackbar Urungkan, pilihan status pesanan,
+ * uang muka (DP) opsional + hitung sisa otomatis, hitung total otomatis,
  * validasi input, dan pencegahan simpan ganda.
  */
 public class FormTransaksiActivity extends AppCompatActivity {
@@ -58,6 +61,10 @@ public class FormTransaksiActivity extends AppCompatActivity {
     private TextInputLayout layoutNoWa;
     private TextInputEditText inputNoWa;
     private LinearLayout daftarItemJasa;
+    private MaterialButtonToggleGroup grupStatusPesanan;
+    private TextInputLayout layoutUangMuka;
+    private TextInputEditText inputUangMuka;
+    private TextView teksPratinjauSisa;
     private TextView teksTotal;
     private MaterialButton tombolSimpan;
 
@@ -87,6 +94,10 @@ public class FormTransaksiActivity extends AppCompatActivity {
         layoutNoWa = findViewById(R.id.layoutNoWa);
         inputNoWa = findViewById(R.id.inputNoWa);
         daftarItemJasa = findViewById(R.id.daftarItemJasa);
+        grupStatusPesanan = findViewById(R.id.grupStatusPesananForm);
+        layoutUangMuka = findViewById(R.id.layoutUangMuka);
+        inputUangMuka = findViewById(R.id.inputUangMuka);
+        teksPratinjauSisa = findViewById(R.id.teksPratinjauSisa);
         teksTotal = findViewById(R.id.teksTotal);
         tombolSimpan = findViewById(R.id.tombolSimpan);
 
@@ -95,6 +106,11 @@ public class FormTransaksiActivity extends AppCompatActivity {
                 TanggalUtil.tampil(TanggalUtil.sekarang())));
 
         siapkanSaranPelanggan();
+
+        inputUangMuka.addTextChangedListener(new PemisahRibuanWatcher(inputUangMuka, () -> {
+            layoutUangMuka.setError(null);
+            perbaruiTotal();
+        }));
 
         daftarJasaAktif = jasaDao.semuaAktif();
 
@@ -242,6 +258,47 @@ public class FormTransaksiActivity extends AppCompatActivity {
             total += parseHargaAman(ambilTeks(baris.inputHarga));
         }
         teksTotal.setText(FormatRupiah.rupiah(total));
+        perbaruiPratinjauSisa(total);
+    }
+
+    private void perbaruiPratinjauSisa(long total) {
+        String teksDp = ambilTeks(inputUangMuka);
+        if (teksDp.isEmpty()) {
+            layoutUangMuka.setError(null);
+            teksPratinjauSisa.setVisibility(View.GONE);
+            return;
+        }
+        long dp = parseHargaAman(teksDp);
+        if (dp <= 0) {
+            layoutUangMuka.setError(null);
+            teksPratinjauSisa.setVisibility(View.GONE);
+            return;
+        }
+        if (total > 0 && dp > total) {
+            layoutUangMuka.setError(getString(R.string.error_uang_muka_melebihi_total));
+            teksPratinjauSisa.setVisibility(View.GONE);
+            return;
+        }
+        layoutUangMuka.setError(null);
+        long sisa = Math.max(0, total - dp);
+        if (sisa == 0 && total > 0) {
+            teksPratinjauSisa.setText(R.string.pratinjau_lunas);
+        } else {
+            teksPratinjauSisa.setText(getString(
+                    R.string.pratinjau_sisa_pembayaran, FormatRupiah.rupiah(sisa)));
+        }
+        teksPratinjauSisa.setVisibility(View.VISIBLE);
+    }
+
+    private StatusPesanan statusPesananTerpilih() {
+        int checkedId = grupStatusPesanan.getCheckedButtonId();
+        if (checkedId == R.id.tombolFormStatusSelesai) {
+            return StatusPesanan.SELESAI;
+        }
+        if (checkedId == R.id.tombolFormStatusDiambil) {
+            return StatusPesanan.DIAMBIL;
+        }
+        return StatusPesanan.DIKERJAKAN;
     }
 
     private void simpanTransaksi() {
@@ -314,6 +371,21 @@ public class FormTransaksiActivity extends AppCompatActivity {
                 transaksi.tambahItem(detail);
             }
         }
+
+        long totalTransaksi = transaksi.getTotal();
+        long uangMuka = parseHargaAman(ambilTeks(inputUangMuka));
+        if (uangMuka > 0 && totalTransaksi > 0 && uangMuka > totalTransaksi) {
+            layoutUangMuka.setError(getString(R.string.error_uang_muka_melebihi_total));
+            semuaItemValid = false;
+            if (fokusErrorPertama == null) {
+                fokusErrorPertama = inputUangMuka;
+            }
+        } else {
+            layoutUangMuka.setError(null);
+        }
+
+        transaksi.setStatusPesanan(statusPesananTerpilih());
+        transaksi.setUangMuka(uangMuka);
 
         if (fokusErrorPertama != null || !semuaItemValid || !transaksi.isValid()) {
             if (fokusErrorPertama != null) {

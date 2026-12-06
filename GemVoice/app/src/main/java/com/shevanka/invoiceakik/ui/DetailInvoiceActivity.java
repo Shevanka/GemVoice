@@ -13,6 +13,8 @@ import androidx.appcompat.app.AppCompatActivity;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
+import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.snackbar.Snackbar;
 import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.database.DatabaseHelper;
 import com.shevanka.invoiceakik.database.PelangganDao;
@@ -20,6 +22,7 @@ import com.shevanka.invoiceakik.database.TransaksiDao;
 import com.shevanka.invoiceakik.model.DetailTransaksi;
 import com.shevanka.invoiceakik.model.Invoice;
 import com.shevanka.invoiceakik.model.Pelanggan;
+import com.shevanka.invoiceakik.model.StatusPesanan;
 import com.shevanka.invoiceakik.model.Transaksi;
 import com.shevanka.invoiceakik.service.InvoiceFormatter;
 import com.shevanka.invoiceakik.service.LayarSender;
@@ -31,9 +34,11 @@ import com.shevanka.invoiceakik.util.TanggalUtil;
 import java.util.List;
 
 /**
- * Layar 3 (PRD bagian 6): Menampilkan detail invoice yang sudah tersimpan.
- * Polymorphism (PRD bagian 8): pengiriman invoice memanggil PengirimInvoice.kirim(invoice),
- * dengan WhatsAppSender jika pelanggan punya no WA atau LayarSender jika tidak.
+ * Layar 3 (PRD bagian 6): Menampilkan detail invoice yang sudah tersimpan,
+ * memungkinkan pembaruan status pesanan (Dikerjakan / Selesai / Diambil) dan
+ * pelunasan DP. Polymorphism (PRD bagian 8): pengiriman invoice memanggil
+ * PengirimInvoice.kirim(invoice), dengan WhatsAppSender jika pelanggan punya
+ * no WA atau LayarSender jika tidak.
  */
 public class DetailInvoiceActivity extends AppCompatActivity {
 
@@ -44,7 +49,14 @@ public class DetailInvoiceActivity extends AppCompatActivity {
     private InvoiceFormatter formatter;
     private Invoice invoice;
 
+    private View rootDetail;
     private TextView teksStatusWa;
+    private View bagianDpDetail;
+    private TextView teksUangMukaDetail;
+    private TextView teksSisaDetail;
+    private MaterialButtonToggleGroup grupStatusPesanan;
+    private MaterialButton tombolTandaiLunas;
+    private boolean sedangMenyetelStatus;
 
     public static void buka(Context context, long idTransaksi) {
         Intent intent = new Intent(context, DetailInvoiceActivity.class);
@@ -59,6 +71,13 @@ public class DetailInvoiceActivity extends AppCompatActivity {
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
         toolbar.setNavigationOnClickListener(v -> finish());
+
+        rootDetail = findViewById(R.id.rootDetailInvoice);
+        bagianDpDetail = findViewById(R.id.bagianDpDetail);
+        teksUangMukaDetail = findViewById(R.id.teksUangMukaDetail);
+        teksSisaDetail = findViewById(R.id.teksSisaDetail);
+        grupStatusPesanan = findViewById(R.id.grupStatusPesananDetail);
+        tombolTandaiLunas = findViewById(R.id.tombolTandaiLunas);
 
         DatabaseHelper db = DatabaseHelper.getInstance(this);
         transaksiDao = new TransaksiDao(db);
@@ -79,6 +98,7 @@ public class DetailInvoiceActivity extends AppCompatActivity {
 
         invoice = new Invoice(transaksi, pelanggan);
         tampilkanInvoice();
+        siapkanStatusDanPembayaran();
         siapkanTombolAksi();
     }
 
@@ -112,6 +132,8 @@ public class DetailInvoiceActivity extends AppCompatActivity {
                 : getString(R.string.no_wa_kosong));
         teksTotal.setText(FormatRupiah.rupiah(transaksi.getTotal()));
 
+        perbaruiTampilanPembayaran();
+
         daftarRincianJasa.removeAllViews();
         LayoutInflater inflater = getLayoutInflater();
         List<DetailTransaksi> items = transaksi.getItems();
@@ -132,6 +154,56 @@ public class DetailInvoiceActivity extends AppCompatActivity {
             }
             daftarRincianJasa.addView(baris);
         }
+    }
+
+    private void perbaruiTampilanPembayaran() {
+        Transaksi transaksi = invoice.getTransaksi();
+        if (transaksi.punyaUangMuka()) {
+            bagianDpDetail.setVisibility(View.VISIBLE);
+            teksUangMukaDetail.setText(FormatRupiah.rupiah(transaksi.getUangMuka()));
+            if (transaksi.isLunas()) {
+                teksSisaDetail.setText(R.string.status_lunas);
+                tombolTandaiLunas.setVisibility(View.GONE);
+            } else {
+                long sisa = transaksi.getSisaPembayaran();
+                teksSisaDetail.setText(FormatRupiah.rupiah(sisa));
+                tombolTandaiLunas.setText(getString(
+                        R.string.tombol_tandai_lunas, FormatRupiah.rupiah(sisa)));
+                tombolTandaiLunas.setVisibility(View.VISIBLE);
+            }
+        } else {
+            bagianDpDetail.setVisibility(View.GONE);
+            tombolTandaiLunas.setVisibility(View.GONE);
+        }
+    }
+
+    private void siapkanStatusDanPembayaran() {
+        Transaksi transaksi = invoice.getTransaksi();
+        sedangMenyetelStatus = true;
+        grupStatusPesanan.check(idTombolUntukStatus(transaksi.getStatusPesanan()));
+        sedangMenyetelStatus = false;
+
+        grupStatusPesanan.addOnButtonCheckedListener((group, checkedId, isChecked) -> {
+            if (!isChecked || sedangMenyetelStatus) {
+                return;
+            }
+            StatusPesanan statusBaru = statusDariIdTombol(checkedId);
+            if (statusBaru == transaksi.getStatusPesanan()) {
+                return;
+            }
+            transaksiDao.ubahStatusPesanan(transaksi.getId(), statusBaru);
+            transaksi.setStatusPesanan(statusBaru);
+            Snackbar.make(rootDetail,
+                    getString(R.string.snackbar_status_diubah, statusBaru.getLabel()),
+                    Snackbar.LENGTH_SHORT).show();
+        });
+
+        tombolTandaiLunas.setOnClickListener(v -> {
+            transaksiDao.lunasi(transaksi.getId());
+            transaksi.lunasi();
+            perbaruiTampilanPembayaran();
+            Snackbar.make(rootDetail, R.string.snackbar_ditandai_lunas, Snackbar.LENGTH_SHORT).show();
+        });
     }
 
     private void siapkanTombolAksi() {
@@ -170,6 +242,26 @@ public class DetailInvoiceActivity extends AppCompatActivity {
             });
         }
         return new LayarSender(this, formatter);
+    }
+
+    private static int idTombolUntukStatus(StatusPesanan status) {
+        if (status == StatusPesanan.SELESAI) {
+            return R.id.tombolDetailStatusSelesai;
+        }
+        if (status == StatusPesanan.DIAMBIL) {
+            return R.id.tombolDetailStatusDiambil;
+        }
+        return R.id.tombolDetailStatusDikerjakan;
+    }
+
+    private static StatusPesanan statusDariIdTombol(int idTombol) {
+        if (idTombol == R.id.tombolDetailStatusSelesai) {
+            return StatusPesanan.SELESAI;
+        }
+        if (idTombol == R.id.tombolDetailStatusDiambil) {
+            return StatusPesanan.DIAMBIL;
+        }
+        return StatusPesanan.DIKERJAKAN;
     }
 
     private void kembaliKeBeranda() {

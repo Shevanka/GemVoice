@@ -25,7 +25,8 @@ import java.util.List;
 /**
  * Layar 1 (PRD bagian 6): Beranda.
  * Menampilkan satu baris ringkasan hari ini, tombol utama + Transaksi Baru,
- * tombol teks Atur Jasa di pojok kanan atas, dan 5 transaksi terakhir.
+ * tombol teks Atur Jasa di pojok kanan atas, daftar pesanan yang belum diambil
+ * (jika ada), dan 5 transaksi terakhir.
  */
 public class BerandaFragment extends Fragment {
 
@@ -34,6 +35,9 @@ public class BerandaFragment extends Fragment {
     private TransaksiDao transaksiDao;
     private TextView teksRingkasan;
     private TextView teksKosongHariIni;
+    private View bagianBelumDiambil;
+    private TextView teksJudulBelumDiambil;
+    private LinearLayout daftarBelumDiambil;
     private LinearLayout daftarTerakhir;
 
     @Nullable
@@ -51,6 +55,9 @@ public class BerandaFragment extends Fragment {
         transaksiDao = new TransaksiDao(DatabaseHelper.getInstance(requireContext()));
         teksRingkasan = view.findViewById(R.id.teksRingkasan);
         teksKosongHariIni = view.findViewById(R.id.teksKosongHariIni);
+        bagianBelumDiambil = view.findViewById(R.id.bagianBelumDiambil);
+        teksJudulBelumDiambil = view.findViewById(R.id.teksJudulBelumDiambil);
+        daftarBelumDiambil = view.findViewById(R.id.daftarBelumDiambil);
         daftarTerakhir = view.findViewById(R.id.daftarTerakhir);
 
         MaterialButton tombolAturJasa = view.findViewById(R.id.tombolAturJasa);
@@ -77,9 +84,23 @@ public class BerandaFragment extends Fragment {
                 FormatRupiah.rupiah(total), (int) jumlah));
         teksKosongHariIni.setVisibility(jumlah == 0 ? View.VISIBLE : View.GONE);
 
+        LayoutInflater inflater = LayoutInflater.from(requireContext());
+
+        List<Transaksi> belumDiambil = transaksiDao.belumDiambil();
+        daftarBelumDiambil.removeAllViews();
+        if (belumDiambil.isEmpty()) {
+            bagianBelumDiambil.setVisibility(View.GONE);
+        } else {
+            bagianBelumDiambil.setVisibility(View.VISIBLE);
+            teksJudulBelumDiambil.setText(
+                    getString(R.string.judul_pesanan_belum_diambil, belumDiambil.size()));
+            for (Transaksi t : belumDiambil) {
+                tambahkanBarisTransaksi(inflater, daftarBelumDiambil, t);
+            }
+        }
+
         daftarTerakhir.removeAllViews();
         List<Transaksi> terakhir = transaksiDao.terakhir(JUMLAH_TERAKHIR);
-        LayoutInflater inflater = LayoutInflater.from(requireContext());
 
         if (terakhir.isEmpty()) {
             TextView kosong = (TextView) inflater.inflate(
@@ -90,15 +111,20 @@ public class BerandaFragment extends Fragment {
         }
 
         for (Transaksi t : terakhir) {
-            View baris = inflater.inflate(R.layout.item_transaksi, daftarTerakhir, false);
-            ((TextView) baris.findViewById(R.id.teksNama)).setText(t.getNamaPelanggan());
-            ((TextView) baris.findViewById(R.id.teksKeterangan)).setText(getString(
-                    R.string.keterangan_baris_transaksi,
-                    t.getNoInvoice(),
-                    TanggalUtil.tampil(t.getTanggal())));
-            ((TextView) baris.findViewById(R.id.teksTotal)).setText(FormatRupiah.rupiah(t.getTotal()));
-            baris.setOnClickListener(v -> DetailInvoiceActivity.buka(requireContext(), t.getId()));
-            daftarTerakhir.addView(baris);
+            tambahkanBarisTransaksi(inflater, daftarTerakhir, t);
         }
+    }
+
+    private void tambahkanBarisTransaksi(LayoutInflater inflater, LinearLayout container, Transaksi t) {
+        View baris = inflater.inflate(R.layout.item_transaksi, container, false);
+        ((TextView) baris.findViewById(R.id.teksNama)).setText(t.getNamaPelanggan());
+        ((TextView) baris.findViewById(R.id.teksKeterangan)).setText(getString(
+                R.string.keterangan_baris_transaksi,
+                t.getNoInvoice(),
+                TanggalUtil.tampil(t.getTanggal())));
+        BarisTransaksiBinder.ikatStatus(baris.findViewById(R.id.teksStatusBaris), t);
+        ((TextView) baris.findViewById(R.id.teksTotal)).setText(FormatRupiah.rupiah(t.getTotal()));
+        baris.setOnClickListener(v -> DetailInvoiceActivity.buka(requireContext(), t.getId()));
+        container.addView(baris);
     }
 }
