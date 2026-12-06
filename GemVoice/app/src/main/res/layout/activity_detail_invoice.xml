@@ -281,32 +281,23 @@
                     android:layout_marginTop="12dp"
                     android:visibility="gone" />
 
-                <!-- Tombol utama: Kirim ke WA (hijau WA, nonaktif jika no WA kosong). -->
+                <!-- Satu tombol utama yang selalu aktif. Label, warna, dan aksinya
+                     diatur dari PengirimInvoice (WhatsAppSender atau LayarSender). -->
                 <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tombolKirimWa"
-                    style="@style/Widget.InvoiceAkik.Button.KirimWa"
+                    android:id="@+id/tombolUtamaInvoice"
+                    style="@style/Widget.InvoiceAkik.Button.Utama"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="20dp"
                     android:text="@string/tombol_kirim_wa" />
 
                 <TextView
-                    android:id="@+id/teksKeteranganWa"
+                    android:id="@+id/teksKeteranganTombolUtama"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="8dp"
-                    android:text="@string/keterangan_wa_nonaktif"
                     android:textAppearance="?attr/textAppearanceBodyLarge"
                     android:textColor="?attr/colorOnSurfaceVariant"
-                    android:visibility="gone" />
-
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tombolTampilkanLayar"
-                    style="@style/Widget.InvoiceAkik.Button.Sekunder"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
-                    android:text="@string/tombol_tampilkan_layar"
                     android:visibility="gone" />
 
                 <com.google.android.material.button.MaterialButton

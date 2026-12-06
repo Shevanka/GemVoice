@@ -10,6 +10,7 @@ import android.widget.TextView;
 import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.content.ContextCompat;
 
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
@@ -37,9 +38,9 @@ import java.util.List;
 /**
  * Layar 3 (PRD bagian 6): Menampilkan detail invoice yang sudah tersimpan,
  * memungkinkan pembaruan status pesanan (Dikerjakan / Selesai / Diambil) dan
- * pelunasan DP. Polymorphism (PRD bagian 8): pengiriman invoice memanggil
- * PengirimInvoice.kirim(invoice), dengan WhatsAppSender jika pelanggan punya
- * no WA atau LayarSender jika tidak.
+ * pelunasan DP. Polymorphism (PRD bagian 8): satu tombol utama yang selalu
+ * aktif, diatur oleh PengirimInvoice — WhatsAppSender ("Kirim ke WA") jika
+ * pelanggan punya no WA, atau LayarSender ("Tunjukkan ke Pelanggan") jika tidak.
  */
 public class DetailInvoiceActivity extends AppCompatActivity {
 
@@ -205,34 +206,33 @@ public class DetailInvoiceActivity extends AppCompatActivity {
         });
     }
 
+    /**
+     * Polymorphism (PRD bagian 8): pengirim dipilih SEKALI di sini, lalu label,
+     * warna, keterangan, dan aksi tombol utama semuanya diambil dari objek itu.
+     * Tidak ada if lagi saat tombol ditekan.
+     */
     private void siapkanTombolAksi() {
-        MaterialButton tombolKirimWa = findViewById(R.id.tombolKirimWa);
-        TextView teksKeteranganWa = findViewById(R.id.teksKeteranganWa);
-        MaterialButton tombolTampilkanLayar = findViewById(R.id.tombolTampilkanLayar);
+        MaterialButton tombolUtama = findViewById(R.id.tombolUtamaInvoice);
+        TextView teksKeterangan = findViewById(R.id.teksKeteranganTombolUtama);
         MaterialButton tombolKembaliBeranda = findViewById(R.id.tombolKembaliBeranda);
 
-        if (invoice.bisaDikirimKeWa()) {
-            tombolKirimWa.setEnabled(true);
-            teksKeteranganWa.setVisibility(View.GONE);
-            tombolTampilkanLayar.setVisibility(View.GONE);
-            tombolKirimWa.setOnClickListener(v -> {
-                PengirimInvoice pengirim = buatPengirimInvoice();
-                pengirim.kirim(invoice);
-            });
-        } else {
-            tombolKirimWa.setEnabled(false);
-            teksKeteranganWa.setVisibility(View.VISIBLE);
-            tombolTampilkanLayar.setVisibility(View.VISIBLE);
-            tombolTampilkanLayar.setOnClickListener(v -> {
-                PengirimInvoice pengirim = buatPengirimInvoice();
-                pengirim.kirim(invoice);
-            });
-        }
+        PengirimInvoice pengirim = buatPengirimInvoice();
+
+        tombolUtama.setText(pengirim.getLabelTombol());
+        tombolUtama.setBackgroundTintList(
+                ContextCompat.getColorStateList(this, pengirim.getWarnaLatarTombol()));
+        tombolUtama.setTextColor(
+                ContextCompat.getColorStateList(this, pengirim.getWarnaTeksTombol()));
+        tombolUtama.setOnClickListener(v -> pengirim.kirim(invoice));
+
+        String keterangan = pengirim.getKeteranganTombol();
+        teksKeterangan.setText(keterangan);
+        teksKeterangan.setVisibility(keterangan.isEmpty() ? View.GONE : View.VISIBLE);
 
         tombolKembaliBeranda.setOnClickListener(v -> kembaliKeBeranda());
     }
 
-    /** Polymorphism (PRD bagian 8): memilih pengirim sesuai ketersediaan nomor WA. */
+    /** Satu-satunya tempat keputusan WA atau layar dibuat. */
     private PengirimInvoice buatPengirimInvoice() {
         if (invoice.bisaDikirimKeWa()) {
             return new WhatsAppSender(this, formatter, () -> {

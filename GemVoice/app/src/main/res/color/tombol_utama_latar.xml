@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Latar tombol utama Detail Invoice saat memakai LayarSender (warna utama tema). -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/netral_garis" android:state_enabled="false" />
+    <item android:color="@color/giok" />
+</selector>

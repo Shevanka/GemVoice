@@ -283,14 +283,27 @@ public class KelolaJasaActivity extends AppCompatActivity {
                 .setOnClickListener(v -> {
                     String nama = ambilTeks(inputNama);
                     long harga = parseHargaAman(ambilTeks(inputHarga));
-                    long idSaatIni = jasaEdit == null ? -1 : jasaEdit.getId();
                     boolean valid = true;
+
+                    // Jasa lain dengan nama sama (huruf besar/kecil diabaikan), termasuk yang disembunyikan.
+                    Jasa namaSama = jasaDao.cariByNama(nama);
+                    if (namaSama != null && jasaEdit != null && namaSama.getId() == jasaEdit.getId()) {
+                        namaSama = null; // nama milik jasa yang sedang diubah sendiri
+                    }
+                    // PRD bagian 6: menambah jasa yang namanya sama dengan jasa tersembunyi
+                    // berarti menampilkannya lagi, bukan membuat baris baru (hindari error UNIQUE).
+                    boolean tampilkanLagi = jasaEdit == null && namaSama != null && !namaSama.isAktif();
 
                     if (nama.isEmpty()) {
                         layoutNama.setError(getString(R.string.error_nama_jasa_wajib));
                         valid = false;
-                    } else if (jasaDao.namaSudahDipakai(nama, idSaatIni)) {
-                        layoutNama.setError(getString(R.string.error_nama_jasa_duplikat));
+                    } else if (namaSama != null && namaSama.isAktif()) {
+                        layoutNama.setError(getString(R.string.error_nama_jasa_duplikat,
+                                namaSama.getNamaJasa()));
+                        valid = false;
+                    } else if (namaSama != null && !tampilkanLagi) {
+                        // Mengganti nama jasa menjadi nama jasa lain yang disembunyikan.
+                        layoutNama.setError(getString(R.string.error_nama_jasa_tersembunyi));
                         valid = false;
                     } else {
                         layoutNama.setError(null);
@@ -304,6 +317,21 @@ public class KelolaJasaActivity extends AppCompatActivity {
                     }
 
                     if (!valid) {
+                        return;
+                    }
+
+                    if (tampilkanLagi) {
+                        // Pakai baris lama: nama tetap seperti tersimpan, harga dasar diperbarui.
+                        namaSama.setHargaDasar(harga);
+                        namaSama.setAktif(true);
+                        jasaDao.simpan(namaSama);
+
+                        dialog.dismiss();
+                        muatDaftarJasa();
+                        Snackbar.make(rootView,
+                                        getString(R.string.snackbar_jasa_ditampilkan, namaSama.getNamaJasa()),
+                                        Snackbar.LENGTH_LONG)
+                                .show();
                         return;
                     }
 

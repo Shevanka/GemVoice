@@ -6,6 +6,7 @@ import android.content.Intent;
 import android.net.Uri;
 import android.widget.Toast;
 
+import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.model.Invoice;
 import com.shevanka.invoiceakik.util.NomorWaUtil;
 
@@ -24,6 +25,26 @@ public class WhatsAppSender implements PengirimInvoice {
         this.activity = activity;
         this.formatter = formatter;
         this.onBerhasilDibuka = onBerhasilDibuka;
+    }
+
+    @Override
+    public String getLabelTombol() {
+        return activity.getString(R.string.tombol_kirim_wa);
+    }
+
+    @Override
+    public int getWarnaLatarTombol() {
+        return R.color.tombol_wa_latar;
+    }
+
+    @Override
+    public int getWarnaTeksTombol() {
+        return R.color.tombol_wa_teks;
+    }
+
+    @Override
+    public String getKeteranganTombol() {
+        return "";
     }
 
     @Override
