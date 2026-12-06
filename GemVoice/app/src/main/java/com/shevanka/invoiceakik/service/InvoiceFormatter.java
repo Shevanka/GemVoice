@@ -2,6 +2,7 @@ package com.shevanka.invoiceakik.service;
 
 import com.shevanka.invoiceakik.model.DetailTransaksi;
 import com.shevanka.invoiceakik.model.Invoice;
+import com.shevanka.invoiceakik.model.ProfilKios;
 import com.shevanka.invoiceakik.model.Transaksi;
 import com.shevanka.invoiceakik.util.FormatRupiah;
 import com.shevanka.invoiceakik.util.TanggalUtil;
@@ -16,6 +17,10 @@ public class InvoiceFormatter {
 
     private final String namaKios;
     private final String alamatKios;
+
+    public InvoiceFormatter(ProfilKios profil) {
+        this(profil.getNamaKios(), profil.getAlamatKios());
+    }
 
     public InvoiceFormatter(String namaKios, String alamatKios) {
         this.namaKios = namaKios;

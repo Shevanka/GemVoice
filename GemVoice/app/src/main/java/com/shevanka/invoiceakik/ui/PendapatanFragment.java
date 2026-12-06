@@ -25,6 +25,7 @@ import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.database.DatabaseHelper;
+import com.shevanka.invoiceakik.database.ProfilKiosStore;
 import com.shevanka.invoiceakik.database.TransaksiDao;
 import com.shevanka.invoiceakik.model.RekapBulanan;
 import com.shevanka.invoiceakik.model.Transaksi;
@@ -267,8 +268,9 @@ public class PendapatanFragment extends Fragment {
         String namaPeriode = TanggalUtil.tampilBulan(bulanTerpilih);
         long total = transaksiDao.totalPadaBulan(bulanTerpilih);
         List<Transaksi> daftar = transaksiDao.padaBulan(bulanTerpilih);
+        String namaKios = new ProfilKiosStore(requireContext()).muat().getNamaKios();
         return new RekapBulanan(
-                getString(R.string.nama_kios),
+                namaKios,
                 bulanTerpilih,
                 namaPeriode,
                 total,

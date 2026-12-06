@@ -149,4 +149,16 @@
     <string name="snackbar_backup_gagal">Gagal menyimpan cadangan database</string>
     <string name="snackbar_restore_berhasil">Database berhasil dipulihkan</string>
     <string name="snackbar_restore_gagal">Gagal memulihkan database: %1$s</string>
+
+    <!-- Profil Kios -->
+    <string name="judul_profil_kios">Profil Kios</string>
+    <string name="keterangan_profil_kios">Tampil pada pesan invoice WhatsApp dan laporan bulanan.</string>
+    <string name="alamat_kios_kosong">Alamat kios belum diisi</string>
+    <string name="tombol_ubah_profil_kios">Ubah Profil Kios</string>
+    <string name="judul_dialog_profil_kios">Ubah Profil Kios</string>
+    <string name="label_nama_kios">Nama kios</string>
+    <string name="label_alamat_kios">Alamat kios (opsional)</string>
+    <string name="hint_alamat_kios">Contoh: Pasar Batu Akik Blok A No. 5</string>
+    <string name="error_nama_kios_wajib">Nama kios wajib diisi</string>
+    <string name="snackbar_profil_kios_disimpan">Profil kios diperbarui</string>
 </resources>

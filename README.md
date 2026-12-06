@@ -30,7 +30,7 @@ Navigasi bawah (`BottomNavigationView` dengan label selalu tampil) terdiri dari 
 3. **Detail Invoice** — Nomor invoice, tanggal, data pelanggan, rincian jasa + catatan, total + rincian DP/sisa, tombol ubah status (**Dikerjakan / Selesai / Diambil**), tombol **Tandai Lunas**, tombol **Kirim ke WA** (hijau WA `#15803D`), serta **Kembali ke Beranda**.
 4. **Pelanggan** & **Riwayat Pelanggan** — Pencarian pelanggan, jumlah transaksi per pelanggan, edit data pelanggan, dan daftar riwayat transaksi.
 5. **Pendapatan** — Rekap harian/bulanan dengan pemilih periode, grafik batang 6 bulan terakhir, tombol **Ekspor CSV** & **Ekspor PDF**, ringkasan sisa pembayaran belum lunas, dan daftar transaksi.
-6. **Atur Jasa** — Manajemen daftar jasa awal (*Buat cincin*, *Patri*, *Cuci*, *Patri + cuci*), jasa tambahan, serta **Cadangan Database** (*Backup & Restore* `.db`).
+6. **Atur Jasa** — Manajemen daftar jasa awal (*Buat cincin*, *Patri*, *Cuci*, *Patri + cuci*), jasa tambahan, **Profil Kios** (ubah nama & alamat kios langsung di HP), serta **Cadangan Database** (*Backup & Restore* `.db`).
 
 ---
 
@@ -264,8 +264,9 @@ GemVoice/
 └── app/src/
     ├── main/java/com/shevanka/invoiceakik/
     │   ├── model/      # Entitas, Pelanggan, Jasa, Transaksi, DetailTransaksi, Invoice,
-    │   │               # StatusPesanan, RekapBulanan
-    │   ├── database/   # DatabaseHelper, BaseDao, PelangganDao, JasaDao, TransaksiDao
+    │   │               # StatusPesanan, RekapBulanan, ProfilKios
+    │   ├── database/   # DatabaseHelper, BaseDao, PelangganDao, JasaDao, TransaksiDao,
+    │   │               # ProfilKiosStore
     │   ├── service/    # PengirimInvoice, WhatsAppSender, LayarSender, InvoiceFormatter,
     │   │               # PenyeksporRekap, CsvRekapExporter, PdfRekapExporter, DatabaseBackupService
     │   ├── ui/         # MainActivity, BerandaFragment, PelangganFragment, PendapatanFragment,
@@ -289,16 +290,16 @@ GemVoice/
 - **Android SDK** (`compileSdk 35`, `minSdk 24` / Android 7.0+)
 - **Android Studio** (opsional, direkomendasikan untuk emulator & Database Inspector)
 
-### 1. Ubah Nama & Alamat Kios (Opsional)
+### 1. Ubah Nama & Alamat Kios
 
-Sebelum build APK untuk dipakai di HP kios, sesuaikan nama dan alamat kios di `GemVoice/app/src/main/res/values/strings.xml`:
+Nama dan alamat kios bisa diubah **langsung di dalam aplikasi** lewat menu **Beranda → Atur Jasa → Profil Kios → Ubah Profil Kios** tanpa perlu rebuild APK. Nilai bawaannya juga dapat disesuaikan di `GemVoice/app/src/main/res/values/strings.xml`:
 
 ```xml
 <string name="nama_kios">Kios Batu Akik</string>
 <string name="alamat_kios">Jl. Contoh No. 1</string>
 ```
 
-Nilai ini otomatis muncul pada baris pembuka dan penutup teks invoice WhatsApp.
+Nilai ini otomatis muncul pada pesan invoice WhatsApp dan laporan bulanan CSV/PDF.
 
 ### 2. Build APK & Jalankan Unit Test
 

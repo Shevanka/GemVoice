@@ -1,12 +1,14 @@
 package com.shevanka.invoiceakik.service;
 
 import static org.junit.Assert.assertEquals;
+import static org.junit.Assert.assertFalse;
 import static org.junit.Assert.assertTrue;
 
 import com.shevanka.invoiceakik.model.DetailTransaksi;
 import com.shevanka.invoiceakik.model.Invoice;
 import com.shevanka.invoiceakik.model.Jasa;
 import com.shevanka.invoiceakik.model.Pelanggan;
+import com.shevanka.invoiceakik.model.ProfilKios;
 import com.shevanka.invoiceakik.model.Transaksi;
 
 import org.junit.Test;
@@ -89,5 +91,31 @@ public class InvoiceFormatterTest {
         String pesan = new InvoiceFormatter("Kios Batu Akik", "").buatPesan(invoice);
 
         assertTrue(pesan.contains("*TOTAL: Rp250.000*\nPembayaran: Lunas\n"));
+    }
+
+    @Test
+    public void profil_kios_merapikan_spasi_dan_dipakai_formatter() {
+        ProfilKios tanpaAlamat = new ProfilKios("  Kios Akik Jaya  ", "   ");
+        assertEquals("Kios Akik Jaya", tanpaAlamat.getNamaKios());
+        assertEquals("", tanpaAlamat.getAlamatKios());
+        assertFalse(tanpaAlamat.punyaAlamat());
+
+        ProfilKios lengkap = new ProfilKios("Kios Akik Jaya", "  Pasar Akik Blok B  ");
+        assertTrue(lengkap.punyaAlamat());
+        assertEquals("Pasar Akik Blok B", lengkap.getAlamatKios());
+
+        Transaksi t = new Transaksi();
+        t.setNoInvoice("INV-20261206-003");
+        t.setTanggal("2026-12-06 11:00:00");
+        t.tambahItem(item(3, "Cuci", 20_000, null));
+        String pesan = new InvoiceFormatter(lengkap)
+                .buatPesan(new Invoice(t, new Pelanggan("Dedi", null)));
+        assertTrue(pesan.startsWith("*INVOICE - Kios Akik Jaya*\n"));
+        assertTrue(pesan.endsWith("kepada kami.\nPasar Akik Blok B"));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void profil_kios_nama_kosong_ditolak() {
+        new ProfilKios("   ", "Jl. Merdeka");
     }
 }
