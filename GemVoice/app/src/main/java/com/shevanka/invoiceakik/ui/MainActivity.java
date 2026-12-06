@@ -2,87 +2,78 @@ package com.shevanka.invoiceakik.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
-import android.view.LayoutInflater;
-import android.view.View;
-import android.widget.LinearLayout;
-import android.widget.TextView;
 
+import androidx.annotation.IdRes;
+import androidx.annotation.NonNull;
 import androidx.appcompat.app.AppCompatActivity;
+import androidx.fragment.app.Fragment;
 
-import com.google.android.material.button.MaterialButton;
+import com.google.android.material.bottomnavigation.BottomNavigationView;
 import com.shevanka.invoiceakik.R;
-import com.shevanka.invoiceakik.database.DatabaseHelper;
-import com.shevanka.invoiceakik.database.TransaksiDao;
-import com.shevanka.invoiceakik.model.Transaksi;
-import com.shevanka.invoiceakik.util.FormatRupiah;
-import com.shevanka.invoiceakik.util.TanggalUtil;
-
-import java.util.List;
 
 /**
- * Beranda. Versi Minggu 3: ringkasan hari ini, tombol + Transaksi Baru,
- * dan 5 transaksi terakhir yang bisa diklik untuk membuka Detail Invoice.
- * Tombol Atur Jasa dan navigasi bawah ditambahkan di Minggu 5.
+ * Activity utama dengan navigasi bawah 3 menu (PRD bagian 6):
+ * Beranda, Pelanggan, dan Pendapatan.
  */
 public class MainActivity extends AppCompatActivity {
 
-    private static final int JUMLAH_TERAKHIR = 5;
+    public static final String EXTRA_BUKA_BERANDA = "buka_beranda";
+    private static final String STATE_TAB_AKTIF = "tab_aktif";
 
-    private TransaksiDao transaksiDao;
-    private TextView teksRingkasan;
-    private TextView teksKosongHariIni;
-    private LinearLayout daftarTerakhir;
+    private BottomNavigationView navigasiBawah;
+    @IdRes
+    private int tabAktif = R.id.menu_beranda;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 
-        transaksiDao = new TransaksiDao(DatabaseHelper.getInstance(this));
-        teksRingkasan = findViewById(R.id.teksRingkasan);
-        teksKosongHariIni = findViewById(R.id.teksKosongHariIni);
-        daftarTerakhir = findViewById(R.id.daftarTerakhir);
+        navigasiBawah = findViewById(R.id.navigasiBawah);
+        navigasiBawah.setOnItemSelectedListener(item -> {
+            int id = item.getItemId();
+            if (id != tabAktif || getSupportFragmentManager().findFragmentById(R.id.containerUtama) == null) {
+                tampilkanTab(id);
+            }
+            return true;
+        });
 
-        MaterialButton tombolTransaksiBaru = findViewById(R.id.tombolTransaksiBaru);
-        tombolTransaksiBaru.setOnClickListener(
-                v -> startActivity(new Intent(this, FormTransaksiActivity.class)));
+        if (savedInstanceState != null) {
+            tabAktif = savedInstanceState.getInt(STATE_TAB_AKTIF, R.id.menu_beranda);
+        } else {
+            tampilkanTab(R.id.menu_beranda);
+        }
+        navigasiBawah.setSelectedItemId(tabAktif);
     }
 
     @Override
-    protected void onResume() {
-        super.onResume();
-        tampilkanData();
+    protected void onNewIntent(Intent intent) {
+        super.onNewIntent(intent);
+        setIntent(intent);
+        if (intent != null && intent.getBooleanExtra(EXTRA_BUKA_BERANDA, false)) {
+            navigasiBawah.setSelectedItemId(R.id.menu_beranda);
+        }
     }
 
-    private void tampilkanData() {
-        String hariIni = TanggalUtil.hari(TanggalUtil.sekarang());
-        long total = transaksiDao.totalPadaHari(hariIni);
-        long jumlah = transaksiDao.jumlahPadaHari(hariIni);
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        outState.putInt(STATE_TAB_AKTIF, tabAktif);
+    }
 
-        teksRingkasan.setText(getString(R.string.ringkasan_hari_ini,
-                FormatRupiah.rupiah(total), (int) jumlah));
-        teksKosongHariIni.setVisibility(jumlah == 0 ? View.VISIBLE : View.GONE);
-
-        daftarTerakhir.removeAllViews();
-        List<Transaksi> terakhir = transaksiDao.terakhir(JUMLAH_TERAKHIR);
-        LayoutInflater inflater = getLayoutInflater();
-
-        if (terakhir.isEmpty()) {
-            TextView kosong = (TextView) inflater.inflate(
-                    android.R.layout.simple_list_item_1, daftarTerakhir, false);
-            kosong.setText(R.string.kosong_riwayat);
-            daftarTerakhir.addView(kosong);
-            return;
+    private void tampilkanTab(@IdRes int menuId) {
+        tabAktif = menuId;
+        Fragment fragment;
+        if (menuId == R.id.menu_pelanggan) {
+            fragment = new PelangganFragment();
+        } else if (menuId == R.id.menu_pendapatan) {
+            fragment = new PendapatanFragment();
+        } else {
+            fragment = new BerandaFragment();
         }
-
-        for (Transaksi t : terakhir) {
-            View baris = inflater.inflate(R.layout.item_transaksi, daftarTerakhir, false);
-            ((TextView) baris.findViewById(R.id.teksNama)).setText(t.getNamaPelanggan());
-            ((TextView) baris.findViewById(R.id.teksKeterangan)).setText(
-                    t.getNoInvoice() + " · " + TanggalUtil.tampil(t.getTanggal()));
-            ((TextView) baris.findViewById(R.id.teksTotal)).setText(FormatRupiah.rupiah(t.getTotal()));
-            baris.setOnClickListener(v -> DetailInvoiceActivity.buka(this, t.getId()));
-            daftarTerakhir.addView(baris);
-        }
+        getSupportFragmentManager()
+                .beginTransaction()
+                .replace(R.id.containerUtama, fragment)
+                .commit();
     }
 }

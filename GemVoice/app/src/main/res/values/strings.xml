@@ -57,4 +57,56 @@
     <string name="navigasi_kembali">Kembali</string>
     <string name="saran_pelanggan_wa">%1$s (%2$s)</string>
     <string name="item_rincian_jasa">%1$d. %2$s</string>
+    <string name="tombol_atur_jasa">Atur Jasa</string>
+    <string name="keterangan_baris_transaksi">%1$s · %2$s</string>
+
+    <!-- Pelanggan & Riwayat -->
+    <string name="judul_pelanggan">Pelanggan</string>
+    <string name="hint_cari_pelanggan">Cari nama atau no. WA</string>
+    <string name="kosong_pelanggan">Belum ada pelanggan. Pelanggan tersimpan otomatis saat transaksi pertama disimpan.</string>
+    <string name="kosong_cari_pelanggan">Tidak ada pelanggan bernama \'%1$s\'.</string>
+    <string name="jumlah_transaksi">%1$d transaksi</string>
+    <string name="belum_ada_wa">Belum ada no. WA</string>
+    <string name="judul_riwayat_pelanggan">Riwayat Pelanggan</string>
+    <string name="label_total_transaksi_pelanggan">%1$d transaksi · Total %2$s</string>
+    <string name="judul_riwayat_transaksi">Riwayat transaksi</string>
+    <string name="kosong_riwayat_pelanggan">Belum ada transaksi untuk pelanggan ini.</string>
+    <string name="error_pelanggan_tidak_ditemukan">Data pelanggan tidak ditemukan</string>
+    <string name="tombol_ubah_pelanggan">Ubah Data</string>
+    <string name="judul_dialog_ubah_pelanggan">Ubah Data Pelanggan</string>
+    <string name="pesan_pelanggan_diperbarui">Data pelanggan diperbarui</string>
+
+    <!-- Pendapatan -->
+    <string name="judul_pendapatan">Pendapatan</string>
+    <string name="pilihan_hari_ini">Hari Ini</string>
+    <string name="pilihan_bulan_ini">Bulan Ini</string>
+    <string name="periode_sebelumnya">Periode sebelumnya</string>
+    <string name="periode_berikutnya">Periode berikutnya</string>
+    <string name="tombol_kembali_hari_ini">Kembali ke hari ini</string>
+    <string name="tombol_kembali_bulan_ini">Kembali ke bulan ini</string>
+    <string name="judul_daftar_transaksi_periode">Daftar transaksi</string>
+    <string name="kosong_pendapatan">Tidak ada transaksi pada %1$s.</string>
+    <string name="judul_pilih_bulan">Pilih Bulan</string>
+    <string name="tahun_sebelumnya">Tahun sebelumnya</string>
+    <string name="tahun_berikutnya">Tahun berikutnya</string>
+
+    <!-- Kelola Jasa -->
+    <string name="judul_kelola_jasa">Atur Jasa</string>
+    <string name="keterangan_kelola_jasa">Harga dasar terisi otomatis di form transaksi, dan tetap bisa diubah per pesanan.</string>
+    <string name="status_jasa_disembunyikan">Disembunyikan</string>
+    <string name="tombol_ubah">Ubah</string>
+    <string name="tombol_sembunyikan">Sembunyikan</string>
+    <string name="tombol_tampilkan">Tampilkan</string>
+    <string name="judul_dialog_tambah_jasa">Tambah Jasa Baru</string>
+    <string name="judul_dialog_ubah_jasa">Ubah Jasa</string>
+    <string name="label_nama_jasa">Nama jasa</string>
+    <string name="label_harga_dasar">Harga dasar</string>
+    <string name="tombol_simpan">Simpan</string>
+    <string name="tombol_batal">Batal</string>
+    <string name="error_nama_jasa_wajib">Nama jasa wajib diisi</string>
+    <string name="error_nama_jasa_duplikat">Nama jasa sudah ada</string>
+    <string name="snackbar_jasa_disembunyikan">%1$s disembunyikan</string>
+    <string name="snackbar_jasa_ditampilkan">%1$s ditampilkan kembali</string>
+    <string name="snackbar_jasa_disimpan">Daftar jasa diperbarui</string>
+    <string name="kosong_kelola_jasa">Belum ada daftar jasa. Tekan + Tambah Jasa untuk menambah.</string>
 </resources>

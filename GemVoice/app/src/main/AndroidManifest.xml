@@ -25,6 +25,14 @@
             android:name=".ui.DetailInvoiceActivity"
             android:exported="false" />
 
+        <activity
+            android:name=".ui.RiwayatPelangganActivity"
+            android:exported="false" />
+
+        <activity
+            android:name=".ui.KelolaJasaActivity"
+            android:exported="false" />
+
     </application>
 
 </manifest>

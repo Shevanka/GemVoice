@@ -3,72 +3,27 @@
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:background="?android:colorBackground"
     android:fitsSystemWindows="true"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:title="@string/judul_beranda" />
-
-    <androidx.core.widget.NestedScrollView
+    <androidx.fragment.app.FragmentContainerView
+        android:id="@+id/containerUtama"
         android:layout_width="match_parent"
         android:layout_height="0dp"
-        android:layout_weight="1">
+        android:layout_weight="1" />
 
-        <LinearLayout
-            android:layout_width="match_parent"
-            android:layout_height="wrap_content"
-            android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="24dp">
+    <View
+        android:layout_width="match_parent"
+        android:layout_height="1dp"
+        android:background="@color/netral_garis" />
 
-            <!-- Satu baris ringkasan, bukan kartu statistik (PRD bagian 6). -->
-            <TextView
-                android:id="@+id/teksRingkasan"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textColor="?attr/colorOnSurface" />
-
-            <TextView
-                android:id="@+id/teksKosongHariIni"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/kosong_beranda"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:visibility="gone" />
-
-            <!-- Satu tombol utama per layar, tinggi minimal 56dp (PRD bagian 6). -->
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tombolTransaksiBaru"
-                style="@style/Widget.InvoiceAkik.Button.Utama"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
-                android:text="@string/tombol_transaksi_baru" />
-
-            <TextView
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:layout_marginBottom="4dp"
-                android:text="@string/judul_transaksi_terakhir"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorOnSurface" />
-
-            <LinearLayout
-                android:id="@+id/daftarTerakhir"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:orientation="vertical" />
-
-        </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
+    <!-- Label selalu tampil agar mudah dikenali (PRD bagian 6). -->
+    <com.google.android.material.bottomnavigation.BottomNavigationView
+        android:id="@+id/navigasiBawah"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:background="@color/netral_permukaan"
+        app:labelVisibilityMode="labeled"
+        app:menu="@menu/menu_navigasi_bawah" />
 
 </LinearLayout>

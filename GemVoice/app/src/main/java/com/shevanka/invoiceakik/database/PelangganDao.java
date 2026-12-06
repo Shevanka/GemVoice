@@ -7,7 +7,9 @@ import com.shevanka.invoiceakik.model.Pelanggan;
 import com.shevanka.invoiceakik.util.NomorWaUtil;
 import com.shevanka.invoiceakik.util.TanggalUtil;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class PelangganDao extends BaseDao<Pelanggan> {
 
@@ -96,5 +98,23 @@ public class PelangganDao extends BaseDao<Pelanggan> {
         return angkaPertama(helper.getReadableDatabase(),
                 "SELECT COUNT(*) FROM " + DatabaseHelper.TABEL_TRANSAKSI + " WHERE id_pelanggan = ?",
                 idSebagaiArg(idPelanggan));
+    }
+
+    public long jumlahSemua() {
+        return angkaPertama(helper.getReadableDatabase(),
+                "SELECT COUNT(*) FROM " + getNamaTabel(), null);
+    }
+
+    /** Menghitung jumlah transaksi per id_pelanggan dalam satu query. */
+    public Map<Long, Long> semuaJumlahTransaksi() {
+        Map<Long, Long> hasil = new HashMap<>();
+        String sql = "SELECT id_pelanggan, COUNT(*) FROM "
+                + DatabaseHelper.TABEL_TRANSAKSI + " GROUP BY id_pelanggan";
+        try (Cursor cursor = helper.getReadableDatabase().rawQuery(sql, null)) {
+            while (cursor.moveToNext()) {
+                hasil.put(cursor.getLong(0), cursor.getLong(1));
+            }
+        }
+        return hasil;
     }
 }

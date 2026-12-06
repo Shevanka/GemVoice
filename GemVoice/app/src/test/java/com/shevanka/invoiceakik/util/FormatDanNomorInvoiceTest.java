@@ -46,4 +46,24 @@ public class FormatDanNomorInvoiceTest {
         assertEquals("20261130", TanggalUtil.kodeTanggal("2026-11-30 14:25:00"));
         assertEquals("2026-11", TanggalUtil.bulan("2026-11-30 14:25:00"));
     }
+
+    @Test
+    public void periode_hari_dan_bulan_bisa_digeser_dan_diformat() {
+        assertEquals("30 November 2026", TanggalUtil.tampilHari("2026-11-30"));
+        assertEquals("November 2026", TanggalUtil.tampilBulan("2026-11"));
+        assertEquals("2026-12-01", TanggalUtil.geserHari("2026-11-30", 1));
+        assertEquals("2026-11-29", TanggalUtil.geserHari("2026-11-30", -1));
+        assertEquals("2027-01", TanggalUtil.geserBulan("2026-12", 1));
+        assertEquals("2025-12", TanggalUtil.geserBulan("2026-01", -1));
+        assertEquals("2026-02-05", TanggalUtil.formatHari(2026, 2, 5));
+        assertEquals("2026-02", TanggalUtil.formatBulan(2026, 2));
+        assertEquals(2026, TanggalUtil.tahunDari("2026-11-30"));
+        assertEquals(11, TanggalUtil.bulanKeDari("2026-11-30"));
+        assertEquals(30, TanggalUtil.hariKeDari("2026-11-30"));
+
+        String[] namaBulan = TanggalUtil.daftarNamaBulan();
+        assertEquals(12, namaBulan.length);
+        assertEquals("Januari", namaBulan[0]);
+        assertEquals("Desember", namaBulan[11]);
+    }
 }

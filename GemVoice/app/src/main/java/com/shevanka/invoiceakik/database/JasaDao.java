@@ -52,6 +52,23 @@ public class JasaDao extends BaseDao<Jasa> {
         return query("aktif = 1", null, null, null);
     }
 
+    /** Semua jasa untuk layar Atur Jasa: yang aktif di atas, disembunyikan di bawah. */
+    public List<Jasa> semuaUrutAktif() {
+        return query(null, null, "aktif DESC, id_jasa ASC", null);
+    }
+
+    /** Mengecek apakah nama jasa sudah dipakai jasa lain (case-insensitive). */
+    public boolean namaSudahDipakai(String namaJasa, long kecualiId) {
+        if (namaJasa == null || namaJasa.trim().isEmpty()) {
+            return false;
+        }
+        long jumlah = angkaPertama(helper.getReadableDatabase(),
+                "SELECT COUNT(*) FROM " + getNamaTabel()
+                        + " WHERE nama_jasa = ? COLLATE NOCASE AND id_jasa != ?",
+                new String[]{namaJasa.trim(), String.valueOf(kecualiId)});
+        return jumlah > 0;
+    }
+
     /**
      * Jasa tidak dihapus dari tabel, hanya disembunyikan,
      * supaya invoice lama yang memakai jasa ini tetap bisa dibuka.

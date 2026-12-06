@@ -8,12 +8,19 @@
         <item name="colorOnPrimaryContainer">@color/giok_gelap</item>
         <item name="colorSecondary">@color/giok</item>
         <item name="colorOnSecondary">@color/netral_latar</item>
+        <item name="colorSecondaryContainer">@color/giok_muda</item>
+        <item name="colorOnSecondaryContainer">@color/giok_gelap</item>
         <item name="android:colorBackground">@color/netral_latar</item>
         <item name="colorOnBackground">@color/netral_teks</item>
         <item name="colorSurface">@color/netral_latar</item>
+        <item name="colorSurfaceContainer">@color/netral_permukaan</item>
+        <item name="colorSurfaceContainerLow">@color/netral_permukaan</item>
+        <item name="colorSurfaceContainerHigh">@color/netral_permukaan</item>
+        <item name="colorSurfaceContainerHighest">@color/netral_permukaan</item>
         <item name="colorOnSurface">@color/netral_teks</item>
         <item name="colorOnSurfaceVariant">@color/netral_teks_redup</item>
         <item name="colorOutline">@color/netral_garis</item>
+        <item name="colorOutlineVariant">@color/netral_garis</item>
         <item name="android:statusBarColor">@color/netral_latar</item>
         <item name="android:windowLightStatusBar">@bool/status_bar_terang</item>
     </style>
