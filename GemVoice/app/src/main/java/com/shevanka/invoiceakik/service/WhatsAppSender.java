@@ -14,10 +14,16 @@ public class WhatsAppSender implements PengirimInvoice {
 
     private final Activity activity;
     private final InvoiceFormatter formatter;
+    private final Runnable onBerhasilDibuka;
 
     public WhatsAppSender(Activity activity, InvoiceFormatter formatter) {
+        this(activity, formatter, null);
+    }
+
+    public WhatsAppSender(Activity activity, InvoiceFormatter formatter, Runnable onBerhasilDibuka) {
         this.activity = activity;
         this.formatter = formatter;
+        this.onBerhasilDibuka = onBerhasilDibuka;
     }
 
     @Override
@@ -29,6 +35,9 @@ public class WhatsAppSender implements PengirimInvoice {
                 invoice.getPelanggan().getNoWa(), formatter.buatPesan(invoice));
         try {
             activity.startActivity(new Intent(Intent.ACTION_VIEW, Uri.parse(link)));
+            if (onBerhasilDibuka != null) {
+                onBerhasilDibuka.run();
+            }
         } catch (ActivityNotFoundException e) {
             Toast.makeText(activity,
                     "WhatsApp atau browser tidak ditemukan di HP ini",

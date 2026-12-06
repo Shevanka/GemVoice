@@ -1,0 +1,203 @@
+package com.shevanka.invoiceakik.ui;
+
+import android.os.Bundle;
+import android.view.LayoutInflater;
+import android.view.View;
+import android.widget.LinearLayout;
+import android.widget.TextView;
+
+import androidx.annotation.Nullable;
+import androidx.appcompat.app.AlertDialog;
+import androidx.appcompat.app.AppCompatActivity;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.button.MaterialButton;
+import com.google.android.material.card.MaterialCardView;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
+import com.google.android.material.snackbar.Snackbar;
+import com.google.android.material.textfield.TextInputEditText;
+import com.google.android.material.textfield.TextInputLayout;
+import com.shevanka.invoiceakik.R;
+import com.shevanka.invoiceakik.database.DatabaseHelper;
+import com.shevanka.invoiceakik.database.JasaDao;
+import com.shevanka.invoiceakik.model.Jasa;
+import com.shevanka.invoiceakik.util.FormatRupiah;
+
+import java.util.List;
+
+/**
+ * Fitur F6 (PRD bagian 4 & 6): Kelola daftar jasa dan harga dasarnya.
+ * Jasa tidak dihapus permanen melainkan disembunyikan (aktif = 0) agar
+ * riwayat invoice lama tetap aman.
+ */
+public class KelolaJasaActivity extends AppCompatActivity {
+
+    private JasaDao jasaDao;
+    private View rootView;
+    private TextView teksKosongJasa;
+    private LinearLayout daftarJasa;
+
+    @Override
+    protected void onCreate(Bundle savedInstanceState) {
+        super.onCreate(savedInstanceState);
+        setContentView(R.layout.activity_kelola_jasa);
+
+        MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationOnClickListener(v -> finish());
+
+        jasaDao = new JasaDao(DatabaseHelper.getInstance(this));
+        rootView = findViewById(R.id.rootKelolaJasa);
+        teksKosongJasa = findViewById(R.id.teksKosongJasa);
+        daftarJasa = findViewById(R.id.daftarJasa);
+
+        MaterialButton tombolTambah = findViewById(R.id.tombolTambahJasaBaru);
+        tombolTambah.setOnClickListener(v -> tampilkanDialogJasa(null));
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+        muatDaftarJasa();
+    }
+
+    private void muatDaftarJasa() {
+        List<Jasa> semua = jasaDao.semuaUrutAktif();
+        daftarJasa.removeAllViews();
+
+        if (semua.isEmpty()) {
+            teksKosongJasa.setVisibility(View.VISIBLE);
+            return;
+        }
+
+        teksKosongJasa.setVisibility(View.GONE);
+        LayoutInflater inflater = getLayoutInflater();
+        for (Jasa jasa : semua) {
+            View itemView = inflater.inflate(R.layout.item_jasa_kelola, daftarJasa, false);
+            MaterialCardView kartu = itemView.findViewById(R.id.kartuJasa);
+            TextView teksNama = itemView.findViewById(R.id.teksNamaJasa);
+            TextView teksHarga = itemView.findViewById(R.id.teksHargaJasa);
+            TextView teksStatus = itemView.findViewById(R.id.teksStatusDisembunyikan);
+            MaterialButton tombolUbah = itemView.findViewById(R.id.tombolUbahJasa);
+            MaterialButton tombolToggleAktif = itemView.findViewById(R.id.tombolToggleAktifJasa);
+
+            teksNama.setText(jasa.getNamaJasa());
+            teksHarga.setText(FormatRupiah.rupiah(jasa.getHargaDasar()));
+
+            if (jasa.isAktif()) {
+                kartu.setAlpha(1f);
+                teksStatus.setVisibility(View.GONE);
+                tombolToggleAktif.setText(R.string.tombol_sembunyikan);
+                tombolToggleAktif.setOnClickListener(v -> sembunyikanJasa(jasa));
+            } else {
+                kartu.setAlpha(0.7f);
+                teksStatus.setVisibility(View.VISIBLE);
+                tombolToggleAktif.setText(R.string.tombol_tampilkan);
+                tombolToggleAktif.setOnClickListener(v -> tampilkanJasa(jasa));
+            }
+
+            tombolUbah.setOnClickListener(v -> tampilkanDialogJasa(jasa));
+            daftarJasa.addView(itemView);
+        }
+    }
+
+    private void sembunyikanJasa(Jasa jasa) {
+        jasaDao.sembunyikan(jasa.getId());
+        muatDaftarJasa();
+        Snackbar.make(rootView,
+                        getString(R.string.snackbar_jasa_disembunyikan, jasa.getNamaJasa()),
+                        Snackbar.LENGTH_LONG)
+                .setAction(R.string.tombol_urungkan, v -> {
+                    jasaDao.tampilkanLagi(jasa.getId());
+                    muatDaftarJasa();
+                })
+                .show();
+    }
+
+    private void tampilkanJasa(Jasa jasa) {
+        jasaDao.tampilkanLagi(jasa.getId());
+        muatDaftarJasa();
+        Snackbar.make(rootView,
+                        getString(R.string.snackbar_jasa_ditampilkan, jasa.getNamaJasa()),
+                        Snackbar.LENGTH_SHORT)
+                .show();
+    }
+
+    private void tampilkanDialogJasa(@Nullable Jasa jasaEdit) {
+        View dialogView = LayoutInflater.from(this).inflate(R.layout.dialog_jasa, null);
+        TextInputLayout layoutNama = dialogView.findViewById(R.id.layoutNamaJasaDialog);
+        TextInputEditText inputNama = dialogView.findViewById(R.id.inputNamaJasaDialog);
+        TextInputLayout layoutHarga = dialogView.findViewById(R.id.layoutHargaJasaDialog);
+        TextInputEditText inputHarga = dialogView.findViewById(R.id.inputHargaJasaDialog);
+
+        inputHarga.addTextChangedListener(new PemisahRibuanWatcher(inputHarga,
+                () -> layoutHarga.setError(null)));
+
+        if (jasaEdit != null) {
+            inputNama.setText(jasaEdit.getNamaJasa());
+            inputHarga.setText(FormatRupiah.angka(jasaEdit.getHargaDasar()));
+        }
+
+        AlertDialog dialog = new MaterialAlertDialogBuilder(this)
+                .setTitle(jasaEdit == null
+                        ? R.string.judul_dialog_tambah_jasa
+                        : R.string.judul_dialog_ubah_jasa)
+                .setView(dialogView)
+                .setNegativeButton(R.string.tombol_batal, null)
+                .setPositiveButton(R.string.tombol_simpan, null)
+                .create();
+
+        dialog.setOnShowListener(d -> dialog.getButton(AlertDialog.BUTTON_POSITIVE)
+                .setOnClickListener(v -> {
+                    String nama = ambilTeks(inputNama);
+                    long harga = parseHargaAman(ambilTeks(inputHarga));
+                    long idSaatIni = jasaEdit == null ? -1 : jasaEdit.getId();
+                    boolean valid = true;
+
+                    if (nama.isEmpty()) {
+                        layoutNama.setError(getString(R.string.error_nama_jasa_wajib));
+                        valid = false;
+                    } else if (jasaDao.namaSudahDipakai(nama, idSaatIni)) {
+                        layoutNama.setError(getString(R.string.error_nama_jasa_duplikat));
+                        valid = false;
+                    } else {
+                        layoutNama.setError(null);
+                    }
+
+                    if (harga <= 0) {
+                        layoutHarga.setError(getString(R.string.error_harga_tidak_valid));
+                        valid = false;
+                    } else {
+                        layoutHarga.setError(null);
+                    }
+
+                    if (!valid) {
+                        return;
+                    }
+
+                    Jasa target = jasaEdit == null ? new Jasa() : jasaEdit;
+                    target.setNamaJasa(nama);
+                    target.setHargaDasar(harga);
+                    jasaDao.simpan(target);
+
+                    dialog.dismiss();
+                    muatDaftarJasa();
+                    Snackbar.make(rootView, R.string.snackbar_jasa_disimpan, Snackbar.LENGTH_SHORT)
+                            .show();
+                }));
+
+        dialog.show();
+    }
+
+    private static String ambilTeks(TextView view) {
+        CharSequence teks = view.getText();
+        return teks == null ? "" : teks.toString().trim();
+    }
+
+    private static long parseHargaAman(String teks) {
+        try {
+            return FormatRupiah.parse(teks);
+        } catch (IllegalArgumentException e) {
+            return 0;
+        }
+    }
+}

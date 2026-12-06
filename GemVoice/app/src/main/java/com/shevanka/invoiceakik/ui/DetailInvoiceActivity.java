@@ -82,6 +82,15 @@ public class DetailInvoiceActivity extends AppCompatActivity {
         siapkanTombolAksi();
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (invoice != null && teksStatusWa != null) {
+            teksStatusWa.setVisibility(
+                    invoice.getTransaksi().isStatusKirimWa() ? View.VISIBLE : View.GONE);
+        }
+    }
+
     private void tampilkanInvoice() {
         Transaksi transaksi = invoice.getTransaksi();
         Pelanggan pelanggan = invoice.getPelanggan();
@@ -137,9 +146,6 @@ public class DetailInvoiceActivity extends AppCompatActivity {
             tombolTampilkanLayar.setVisibility(View.GONE);
             tombolKirimWa.setOnClickListener(v -> {
                 PengirimInvoice pengirim = buatPengirimInvoice();
-                transaksiDao.tandaiTerkirimWa(invoice.getTransaksi().getId());
-                invoice.getTransaksi().setStatusKirimWa(true);
-                teksStatusWa.setVisibility(View.VISIBLE);
                 pengirim.kirim(invoice);
             });
         } else {
@@ -158,13 +164,17 @@ public class DetailInvoiceActivity extends AppCompatActivity {
     /** Polymorphism (PRD bagian 8): memilih pengirim sesuai ketersediaan nomor WA. */
     private PengirimInvoice buatPengirimInvoice() {
         if (invoice.bisaDikirimKeWa()) {
-            return new WhatsAppSender(this, formatter);
+            return new WhatsAppSender(this, formatter, () -> {
+                transaksiDao.tandaiTerkirimWa(invoice.getTransaksi().getId());
+                invoice.getTransaksi().setStatusKirimWa(true);
+            });
         }
         return new LayarSender(this, formatter);
     }
 
     private void kembaliKeBeranda() {
         Intent intent = new Intent(this, MainActivity.class);
+        intent.putExtra(MainActivity.EXTRA_BUKA_BERANDA, true);
         intent.addFlags(Intent.FLAG_ACTIVITY_CLEAR_TOP | Intent.FLAG_ACTIVITY_SINGLE_TOP);
         startActivity(intent);
         finish();
