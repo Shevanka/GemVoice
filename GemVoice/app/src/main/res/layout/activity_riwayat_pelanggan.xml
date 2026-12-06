@@ -17,17 +17,7 @@
             android:layout_height="?attr/actionBarSize"
             app:navigationContentDescription="@string/navigasi_kembali"
             app:navigationIcon="@drawable/ic_arrow_back"
-            app:title="@string/judul_riwayat_pelanggan">
-
-            <com.google.android.material.button.MaterialButton
-                android:id="@+id/tombolUbahPelanggan"
-                style="@style/Widget.InvoiceAkik.Button.Teks"
-                android:layout_width="wrap_content"
-                android:layout_height="wrap_content"
-                android:layout_gravity="end"
-                android:layout_marginEnd="8dp"
-                android:text="@string/tombol_ubah_pelanggan" />
-        </com.google.android.material.appbar.MaterialToolbar>
+            app:title="@string/judul_riwayat_pelanggan" />
 
         <androidx.core.widget.NestedScrollView
             android:layout_width="match_parent"
@@ -56,7 +46,9 @@
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:orientation="vertical"
-                        android:padding="16dp">
+                        android:paddingHorizontal="16dp"
+                        android:paddingTop="16dp"
+                        android:paddingBottom="8dp">
 
                         <TextView
                             android:id="@+id/teksNamaPelanggan"
@@ -81,6 +73,15 @@
                             android:layout_marginTop="8dp"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
                             android:textColor="?attr/colorPrimary" />
+
+                        <com.google.android.material.button.MaterialButton
+                            android:id="@+id/tombolUbahPelanggan"
+                            style="@style/Widget.InvoiceAkik.Button.Teks"
+                            android:layout_width="wrap_content"
+                            android:layout_height="wrap_content"
+                            android:layout_gravity="end"
+                            android:layout_marginTop="4dp"
+                            android:text="@string/tombol_ubah_pelanggan" />
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>

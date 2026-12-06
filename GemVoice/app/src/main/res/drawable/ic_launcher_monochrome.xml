@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="108dp"
+    android:height="108dp"
+    android:viewportWidth="108"
+    android:viewportHeight="108">
+
+    <!-- Versi monokrom untuk Android 13+ themed icons -->
+    <path
+        android:fillColor="#000000"
+        android:fillType="evenOdd"
+        android:pathData="M38,31h32c2.21,0 4,1.79 4,4v38c0,2.21 -1.79,4 -4,4H38c-2.21,0 -4,-1.79 -4,-4V35c0,-2.21 1.79,-4 4,-4zM47,37L61,37L66,44L54,56L42,44ZM41,62h26c1.1,0 2,0.9 2,2s-0.9,2 -2,2H41c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2zM41,69h17c1.1,0 2,0.9 2,2s-0.9,2 -2,2H41c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2z" />
+</vector>

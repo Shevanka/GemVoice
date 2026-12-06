@@ -78,4 +78,51 @@ public class TransaksiTest {
         assertTrue(semua[1].isValid());
         assertFalse(semua[2].isValid());
     }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void nama_pelanggan_kosong_ditolak() {
+        new Pelanggan("   ", null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void nama_jasa_kosong_ditolak() {
+        new Jasa("  ", 20_000);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void harga_dasar_jasa_nol_ditolak() {
+        new Jasa("Cuci", 0);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void detail_dengan_jasa_baru_belum_punya_id_ditolak() {
+        new DetailTransaksi(new Jasa("Cuci", 20_000));
+    }
+
+    @Test
+    public void catatan_kosong_diubah_jadi_null_dan_jasa_toString_mengembalikan_nama() {
+        Jasa j = jasa(4, "Patri + cuci", 30_000);
+        assertEquals("Patri + cuci", j.toString());
+        assertTrue(j.isAktif());
+        j.setAktif(false);
+        assertFalse(j.isAktif());
+
+        DetailTransaksi d = new DetailTransaksi(j);
+        d.setCatatan("   ");
+        assertNull(d.getCatatan());
+        d.setCatatan("  selesai besok  ");
+        assertEquals("selesai besok", d.getCatatan());
+    }
+
+    @Test
+    public void invoice_menentukan_bisa_kirim_wa_berdasarkan_pelanggan() {
+        Transaksi t = new Transaksi();
+        t.tambahItem(new DetailTransaksi(jasa(1, "Cuci", 20_000)));
+
+        Invoice denganWa = new Invoice(t, new Pelanggan("Budi", "081234567890"));
+        Invoice tanpaWa = new Invoice(t, new Pelanggan("Ani", null));
+
+        assertTrue(denganWa.bisaDikirimKeWa());
+        assertFalse(tanpaWa.bisaDikirimKeWa());
+    }
 }
