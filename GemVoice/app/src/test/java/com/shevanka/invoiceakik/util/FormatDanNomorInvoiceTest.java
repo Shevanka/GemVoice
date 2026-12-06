@@ -71,4 +71,28 @@ public class FormatDanNomorInvoiceTest {
     public void tanggal_tidak_valid_ditolak() {
         TanggalUtil.tampilHari("2026-02-30");
     }
+
+    @Test
+    public void format_ringkas_rupiah_untuk_grafik() {
+        assertEquals("0", FormatRupiah.ringkas(0));
+        assertEquals("500", FormatRupiah.ringkas(500));
+        assertEquals("25rb", FormatRupiah.ringkas(25_000));
+        assertEquals("250rb", FormatRupiah.ringkas(250_000));
+        assertEquals("1jt", FormatRupiah.ringkas(999_900));
+        assertEquals("1jt", FormatRupiah.ringkas(1_000_000));
+        assertEquals("1,5jt", FormatRupiah.ringkas(1_500_000));
+        assertEquals("2jt", FormatRupiah.ringkas(2_000_000));
+    }
+
+    @Test
+    public void daftar_enam_bulan_mundur_lintas_tahun_dan_singkatan() {
+        java.util.List<String> enam = TanggalUtil.daftarBulanMundur("2026-02", 6);
+        assertEquals(6, enam.size());
+        assertEquals("2025-09", enam.get(0));
+        assertEquals("2025-12", enam.get(3));
+        assertEquals("2026-01", enam.get(4));
+        assertEquals("2026-02", enam.get(5));
+        assertEquals("Sep", TanggalUtil.tampilBulanSingkat("2025-09"));
+        assertEquals("Feb", TanggalUtil.tampilBulanSingkat("2026-02"));
+    }
 }

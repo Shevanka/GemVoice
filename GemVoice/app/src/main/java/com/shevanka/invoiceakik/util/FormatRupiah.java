@@ -56,4 +56,31 @@ public final class FormatRupiah {
         }
         return angka(Long.parseLong(digit));
     }
+
+    /**
+     * Format ringkas untuk label grafik batang agar tidak tumpang tindih:
+     * 0 -> "0", 250000 -> "250rb", 1500000 -> "1,5jt", 2000000 -> "2jt".
+     */
+    public static String ringkas(long nilai) {
+        if (nilai == 0) {
+            return "0";
+        }
+        String tanda = nilai < 0 ? "-" : "";
+        long abs = Math.abs(nilai);
+        if (abs >= 1_000_000) {
+            long persepuluh = Math.round(abs / 100_000.0);
+            if (persepuluh % 10 == 0) {
+                return tanda + (persepuluh / 10) + "jt";
+            }
+            return tanda + (persepuluh / 10) + "," + (persepuluh % 10) + "jt";
+        }
+        if (abs >= 1_000) {
+            long ribu = Math.round(abs / 1_000.0);
+            if (ribu >= 1_000) {
+                return tanda + "1jt";
+            }
+            return tanda + ribu + "rb";
+        }
+        return tanda + abs;
+    }
 }

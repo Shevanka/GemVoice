@@ -11,7 +11,9 @@ import com.shevanka.invoiceakik.model.Transaksi;
 import com.shevanka.invoiceakik.util.NomorInvoiceUtil;
 import com.shevanka.invoiceakik.util.TanggalUtil;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 
 public class TransaksiDao extends BaseDao<Transaksi> {
 
@@ -235,6 +237,22 @@ public class TransaksiDao extends BaseDao<Transaksi> {
         values.put("status_pesanan", status.getKode());
         helper.getWritableDatabase().update(getNamaTabel(), values,
                 "id_transaksi = ?", idSebagaiArg(idTransaksi));
+    }
+
+    /** Total pendapatan per bulan (format yyyy-MM) dalam rentang inklusif. */
+    public Map<String, Long> totalPerBulan(String bulanMulai, String bulanAkhir) {
+        Map<String, Long> hasil = new HashMap<>();
+        String sql = "SELECT strftime('%Y-%m', tanggal) AS bulan, COALESCE(SUM(total), 0) "
+                + "FROM " + getNamaTabel()
+                + " WHERE strftime('%Y-%m', tanggal) BETWEEN ? AND ? "
+                + "GROUP BY bulan";
+        try (Cursor cursor = helper.getReadableDatabase().rawQuery(
+                sql, new String[]{bulanMulai, bulanAkhir})) {
+            while (cursor.moveToNext()) {
+                hasil.put(cursor.getString(0), cursor.getLong(1));
+            }
+        }
+        return hasil;
     }
 
     /** Menandai sisa pembayaran DP sudah dilunasi (uang_muka = total). */

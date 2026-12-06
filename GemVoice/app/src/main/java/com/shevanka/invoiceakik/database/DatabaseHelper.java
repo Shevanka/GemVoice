@@ -8,7 +8,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 /** Skema database sesuai PRD bagian 7. Satu instance untuk seluruh aplikasi. */
 public class DatabaseHelper extends SQLiteOpenHelper {
 
-    private static final String NAMA_DB = "invoice_akik.db";
+    public static final String NAMA_DB = "invoice_akik.db";
     private static final int VERSI_DB = 2;
 
     public static final String TABEL_PELANGGAN = "pelanggan";
