@@ -125,4 +125,58 @@ public class TransaksiTest {
         assertTrue(denganWa.bisaDikirimKeWa());
         assertFalse(tanpaWa.bisaDikirimKeWa());
     }
+
+    @Test
+    public void status_pesanan_default_dan_parsing_kode() {
+        Transaksi t = new Transaksi();
+        assertEquals(StatusPesanan.DIKERJAKAN, t.getStatusPesanan());
+        assertEquals(StatusPesanan.SELESAI, StatusPesanan.dariKode("selesai"));
+        assertEquals(StatusPesanan.DIAMBIL, StatusPesanan.dariKode("DIAMBIL"));
+        assertEquals(StatusPesanan.DIKERJAKAN, StatusPesanan.dariKode(null));
+        assertEquals("Dikerjakan", StatusPesanan.DIKERJAKAN.getLabel());
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void status_pesanan_null_ditolak() {
+        new Transaksi().setStatusPesanan(null);
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void uang_muka_negatif_ditolak() {
+        new Transaksi().setUangMuka(-10_000);
+    }
+
+    @Test
+    public void uang_muka_menghitung_sisa_dan_bisa_dilunasi() {
+        Transaksi t = new Transaksi();
+        t.tambahItem(new DetailTransaksi(jasa(1, "Buat cincin", 250_000)));
+
+        // Tanpa DP = langsung lunas
+        assertFalse(t.punyaUangMuka());
+        assertEquals(0, t.getSisaPembayaran());
+        assertTrue(t.isLunas());
+        assertTrue(t.isValid());
+
+        // Dengan DP Rp100.000 -> sisa Rp150.000
+        t.setUangMuka(100_000);
+        assertTrue(t.punyaUangMuka());
+        assertEquals(150_000, t.getSisaPembayaran());
+        assertFalse(t.isLunas());
+        assertTrue(t.isValid());
+
+        // Dilunasi -> sisa Rp0
+        t.lunasi();
+        assertEquals(250_000, t.getUangMuka());
+        assertEquals(0, t.getSisaPembayaran());
+        assertTrue(t.isLunas());
+        assertTrue(t.isValid());
+    }
+
+    @Test
+    public void uang_muka_melebihi_total_membuat_transaksi_tidak_valid() {
+        Transaksi t = new Transaksi();
+        t.tambahItem(new DetailTransaksi(jasa(1, "Patri", 20_000)));
+        t.setUangMuka(50_000);
+        assertFalse(t.isValid());
+    }
 }

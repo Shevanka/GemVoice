@@ -16,6 +16,8 @@ public class Transaksi extends Entitas {
     private String namaPelanggan;  // hasil JOIN ke tabel pelanggan, untuk daftar
     private String tanggal;  // yyyy-MM-dd HH:mm:ss
     private boolean statusKirimWa;
+    private StatusPesanan statusPesanan = StatusPesanan.DIKERJAKAN;
+    private long uangMuka;  // 0 berarti tanpa DP (bayar penuh / lunas)
     private long total;
     private final List<DetailTransaksi> items = new ArrayList<>();
 
@@ -57,6 +59,52 @@ public class Transaksi extends Entitas {
 
     public void setStatusKirimWa(boolean statusKirimWa) {
         this.statusKirimWa = statusKirimWa;
+    }
+
+    public StatusPesanan getStatusPesanan() {
+        return statusPesanan;
+    }
+
+    public void setStatusPesanan(StatusPesanan statusPesanan) {
+        if (statusPesanan == null) {
+            throw new IllegalArgumentException("Status pesanan wajib dipilih");
+        }
+        this.statusPesanan = statusPesanan;
+    }
+
+    public long getUangMuka() {
+        return uangMuka;
+    }
+
+    /** 0 berarti tanpa DP (langsung lunas). Nilai negatif ditolak. */
+    public void setUangMuka(long uangMuka) {
+        if (uangMuka < 0) {
+            throw new IllegalArgumentException("Uang muka tidak boleh negatif");
+        }
+        this.uangMuka = uangMuka;
+    }
+
+    public boolean punyaUangMuka() {
+        return uangMuka > 0;
+    }
+
+    /** Sisa yang masih harus dibayar pelanggan jika memakai uang muka (DP). */
+    public long getSisaPembayaran() {
+        if (uangMuka <= 0) {
+            return 0;
+        }
+        return Math.max(0, getTotal() - uangMuka);
+    }
+
+    public boolean isLunas() {
+        return getSisaPembayaran() == 0;
+    }
+
+    /** Menandai pesanan ber-DP sudah dibayar lunas (uangMuka = total). */
+    public void lunasi() {
+        if (uangMuka > 0) {
+            uangMuka = getTotal();
+        }
     }
 
     /** Daftar item hanya bisa diubah lewat tambahItem() dan hapusItem(). */
@@ -108,7 +156,7 @@ public class Transaksi extends Entitas {
 
     @Override
     public boolean isValid() {
-        if (items.isEmpty()) {
+        if (items.isEmpty() || statusPesanan == null) {
             return false;
         }
         for (DetailTransaksi item : items) {
@@ -116,6 +164,6 @@ public class Transaksi extends Entitas {
                 return false;
             }
         }
-        return true;
+        return uangMuka >= 0 && uangMuka <= getTotal();
     }
 }

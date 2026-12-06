@@ -61,4 +61,33 @@ public class InvoiceFormatterTest {
         String pesan = new InvoiceFormatter("Kios Batu Akik", "Jl. Contoh No. 1").buatPesan(invoice);
         assertTrue(pesan.endsWith("kepada kami.\nJl. Contoh No. 1"));
     }
+
+    @Test
+    public void dp_dan_sisa_ditampilkan_di_pesan_wa() {
+        Transaksi t = new Transaksi();
+        t.setNoInvoice("INV-20261206-001");
+        t.setTanggal("2026-12-06 10:00:00");
+        t.tambahItem(item(1, "Buat cincin", 250_000, "bahan perak"));
+        t.setUangMuka(100_000);
+
+        Invoice invoice = new Invoice(t, new Pelanggan("Budi", "081234567890"));
+        String pesan = new InvoiceFormatter("Kios Batu Akik", "").buatPesan(invoice);
+
+        assertTrue(pesan.contains("*TOTAL: Rp250.000*\nUang Muka (DP): Rp100.000\n*Sisa Pembayaran: Rp150.000*"));
+    }
+
+    @Test
+    public void dp_yang_sudah_lunas_menampilkan_status_lunas() {
+        Transaksi t = new Transaksi();
+        t.setNoInvoice("INV-20261206-002");
+        t.setTanggal("2026-12-06 10:00:00");
+        t.tambahItem(item(1, "Buat cincin", 250_000, null));
+        t.setUangMuka(100_000);
+        t.lunasi();
+
+        Invoice invoice = new Invoice(t, new Pelanggan("Budi", "081234567890"));
+        String pesan = new InvoiceFormatter("Kios Batu Akik", "").buatPesan(invoice);
+
+        assertTrue(pesan.contains("*TOTAL: Rp250.000*\nPembayaran: Lunas\n"));
+    }
 }

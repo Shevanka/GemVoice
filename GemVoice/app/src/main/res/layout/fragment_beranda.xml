@@ -62,6 +62,30 @@
                 android:layout_marginTop="20dp"
                 android:text="@string/tombol_transaksi_baru" />
 
+            <!-- Hanya tampil jika ada pesanan yang masih Dikerjakan atau Selesai (belum Diambil). -->
+            <LinearLayout
+                android:id="@+id/bagianBelumDiambil"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="24dp"
+                android:orientation="vertical"
+                android:visibility="gone">
+
+                <TextView
+                    android:id="@+id/teksJudulBelumDiambil"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginBottom="4dp"
+                    android:textAppearance="?attr/textAppearanceTitleMedium"
+                    android:textColor="?attr/colorPrimary" />
+
+                <LinearLayout
+                    android:id="@+id/daftarBelumDiambil"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:orientation="vertical" />
+            </LinearLayout>
+
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"

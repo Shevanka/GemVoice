@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     private static final String NAMA_DB = "invoice_akik.db";
-    private static final int VERSI_DB = 1;
+    private static final int VERSI_DB = 2;
 
     public static final String TABEL_PELANGGAN = "pelanggan";
     public static final String TABEL_JASA = "jasa";
@@ -56,7 +56,9 @@ public class DatabaseHelper extends SQLiteOpenHelper {
                 + "id_pelanggan INTEGER NOT NULL REFERENCES " + TABEL_PELANGGAN + "(id_pelanggan), "
                 + "total INTEGER NOT NULL, "
                 + "tanggal TEXT NOT NULL, "
-                + "status_kirim_wa INTEGER DEFAULT 0)");
+                + "status_kirim_wa INTEGER DEFAULT 0, "
+                + "status_pesanan TEXT NOT NULL DEFAULT 'DIKERJAKAN', "
+                + "uang_muka INTEGER NOT NULL DEFAULT 0)");
 
         db.execSQL("CREATE TABLE " + TABEL_DETAIL + " ("
                 + "id_detail INTEGER PRIMARY KEY AUTOINCREMENT, "
@@ -90,7 +92,13 @@ public class DatabaseHelper extends SQLiteOpenHelper {
 
     @Override
     public void onUpgrade(SQLiteDatabase db, int versiLama, int versiBaru) {
-        // Belum ada versi lain. Perubahan skema berikutnya ditulis sebagai
-        // ALTER TABLE di sini, jangan DROP TABLE, supaya data di HP ayah tidak hilang.
+        // Perubahan skema ditulis sebagai ALTER TABLE, jangan DROP TABLE,
+        // supaya data di HP ayah tidak hilang.
+        if (versiLama < 2) {
+            db.execSQL("ALTER TABLE " + TABEL_TRANSAKSI
+                    + " ADD COLUMN status_pesanan TEXT NOT NULL DEFAULT 'DIAMBIL'");
+            db.execSQL("ALTER TABLE " + TABEL_TRANSAKSI
+                    + " ADD COLUMN uang_muka INTEGER NOT NULL DEFAULT 0");
+        }
     }
 }

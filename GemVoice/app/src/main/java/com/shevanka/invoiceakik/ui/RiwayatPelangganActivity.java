@@ -129,6 +129,7 @@ public class RiwayatPelangganActivity extends AppCompatActivity {
             ((TextView) baris.findViewById(R.id.teksNama)).setText(t.getNoInvoice());
             ((TextView) baris.findViewById(R.id.teksKeterangan)).setText(
                     TanggalUtil.tampil(t.getTanggal()));
+            BarisTransaksiBinder.ikatStatus(baris.findViewById(R.id.teksStatusBaris), t);
             ((TextView) baris.findViewById(R.id.teksTotal)).setText(
                     FormatRupiah.rupiah(t.getTotal()));
             baris.setOnClickListener(v -> DetailInvoiceActivity.buka(this, t.getId()));

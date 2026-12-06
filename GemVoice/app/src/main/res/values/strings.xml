@@ -109,4 +109,24 @@
     <string name="snackbar_jasa_ditampilkan">%1$s ditampilkan kembali</string>
     <string name="snackbar_jasa_disimpan">Daftar jasa diperbarui</string>
     <string name="kosong_kelola_jasa">Belum ada daftar jasa. Tekan + Tambah Jasa untuk menambah.</string>
+
+    <!-- Status Pesanan & Uang Muka (DP) -->
+    <string name="label_status_pesanan">Status pesanan</string>
+    <string name="status_dikerjakan">Dikerjakan</string>
+    <string name="status_selesai">Selesai</string>
+    <string name="status_diambil">Diambil</string>
+    <string name="label_uang_muka_opsional">Uang muka / DP (opsional)</string>
+    <string name="bantuan_uang_muka">Kosongkan jika sudah lunas</string>
+    <string name="label_uang_muka">Uang muka (DP)</string>
+    <string name="label_sisa_pembayaran">Sisa pembayaran</string>
+    <string name="pratinjau_sisa_pembayaran">Sisa pembayaran: %1$s</string>
+    <string name="pratinjau_lunas">Pembayaran: Lunas</string>
+    <string name="status_lunas">Lunas</string>
+    <string name="error_uang_muka_melebihi_total">Uang muka tidak boleh melebihi total</string>
+    <string name="tombol_tandai_lunas">Tandai Lunas (Sisa %1$s)</string>
+    <string name="snackbar_status_diubah">Status pesanan diubah ke %1$s</string>
+    <string name="snackbar_ditandai_lunas">Pembayaran ditandai lunas</string>
+    <string name="judul_pesanan_belum_diambil">Pesanan belum diambil (%1$d)</string>
+    <string name="status_baris_dengan_sisa">%1$s · Sisa %2$s</string>
+    <string name="ringkasan_periode_dengan_sisa">%1$d transaksi · Belum lunas %2$s</string>
 </resources>
