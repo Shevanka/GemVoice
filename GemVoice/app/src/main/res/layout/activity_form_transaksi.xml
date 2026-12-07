@@ -13,6 +13,7 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.InvoiceAkik.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationContentDescription="@string/navigasi_kembali"
@@ -34,20 +35,12 @@
                 android:paddingTop="8dp"
                 android:paddingBottom="24dp">
 
-                <!-- Tanggal tampil otomatis, tidak bisa diketik (PRD bagian 6). -->
-                <TextView
-                    android:id="@+id/teksTanggalOtomatis"
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:textAppearance="?attr/textAppearanceBodyLarge"
-                    android:textColor="?attr/colorOnSurfaceVariant" />
-
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/layoutNamaPelanggan"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.InvoiceAkik.Kolom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="16dp"
+                    android:layout_marginTop="8dp"
                     android:hint="@string/label_nama_pelanggan">
 
                     <com.google.android.material.textfield.MaterialAutoCompleteTextView
@@ -64,7 +57,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/layoutNoWa"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.InvoiceAkik.Kolom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="12dp"
@@ -81,14 +74,38 @@
                         android:textSize="16sp" />
                 </com.google.android.material.textfield.TextInputLayout>
 
+                <!-- Tanggal tampil otomatis, tidak bisa diketik (PRD bagian 6): kotak krem + gembok. -->
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:text="@string/judul_tanggal_otomatis"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="@color/coklat_tua" />
+
+                <TextView
+                    android:id="@+id/teksTanggalOtomatis"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="6dp"
+                    android:background="@drawable/latar_kolom_otomatis"
+                    android:drawablePadding="8dp"
+                    android:gravity="center_vertical"
+                    android:minHeight="56dp"
+                    android:paddingHorizontal="16dp"
+                    android:paddingVertical="12dp"
+                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                    android:textColor="@color/coklat_tua"
+                    app:drawableEndCompat="@drawable/ic_kunci" />
+
                 <TextView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
                     android:layout_marginBottom="8dp"
                     android:text="@string/judul_daftar_jasa"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="@color/coklat_tua" />
 
                 <LinearLayout
                     android:id="@+id/daftarItemJasa"
@@ -110,8 +127,8 @@
                     android:layout_marginTop="24dp"
                     android:layout_marginBottom="8dp"
                     android:text="@string/label_status_pesanan"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="@color/coklat_tua" />
 
                 <com.google.android.material.button.MaterialButtonToggleGroup
                     android:id="@+id/grupStatusPesananForm"
@@ -148,7 +165,7 @@
 
                 <com.google.android.material.textfield.TextInputLayout
                     android:id="@+id/layoutUangMuka"
-                    style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+                    style="@style/Widget.InvoiceAkik.Kolom"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="16dp"
@@ -212,8 +229,8 @@
                     android:layout_height="wrap_content"
                     android:layout_marginStart="12dp"
                     android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                    android:textColor="?attr/colorOnSurface"
-                    android:textStyle="bold" />
+                    android:fontFamily="@font/plus_jakarta_sans_extrabold"
+                    android:textColor="?attr/colorPrimary" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton

@@ -116,6 +116,15 @@ public final class TanggalUtil {
         return hasil;
     }
 
+    /** "2026-12-07 14:25:00" menjadi "7 Des, 14:25", untuk baris daftar transaksi yang ringkas. */
+    public static String tampilSingkat(String tanggalDb) {
+        if (tanggalDb == null || tanggalDb.length() < 16) {
+            throw new IllegalArgumentException("Tanggal tidak valid: " + tanggalDb);
+        }
+        int hari = hariKeDari(tanggalDb.substring(0, 10));
+        return hari + " " + tampilBulanSingkat(tanggalDb.substring(0, 7)) + ", " + tanggalDb.substring(11, 16);
+    }
+
     /** "2026-11" menjadi "Nov", untuk label grafik batang. */
     public static String tampilBulanSingkat(String bulanDb) {
         int indeks = bulanKeDari(bulanDb) - 1;

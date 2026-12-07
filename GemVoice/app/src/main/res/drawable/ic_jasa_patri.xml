@@ -1,0 +1,38 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon jasa "Patri". Sumber: Figma "GemVoice UI/UX", komponen Ikon jasa / Patri. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M26 23L18 31L21 34L29 26"
+        android:strokeColor="@color/ikon_garis"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M18 31L13 36L17 35L21 34L18 31Z"
+        android:fillColor="@color/ikon_isi"
+        android:strokeColor="@color/ikon_garis"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M25 17L34 8C35.3333 6.66667 36.6667 6.66667 38 8L41 11C42.3333 12.3333 42.3333 13.6667 41 15L32 24C30.6667 25.3333 29.3333 25.3333 28 24L25 21C23.6667 19.6667 23.6667 18.3333 25 17Z"
+        android:strokeColor="@color/ikon_garis"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M23 23L26 26M31 15L35 19"
+        android:strokeColor="@color/ikon_garis"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M8 32L9 34M5 38H8M10 43L11 40"
+        android:strokeColor="@color/ikon_garis"
+        android:strokeWidth="2"
+        android:strokeLineCap="round" />
+</vector>

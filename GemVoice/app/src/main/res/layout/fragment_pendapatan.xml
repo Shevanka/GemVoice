@@ -1,54 +1,71 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Layar Pendapatan (desain Figma "08 Pendapatan"): header krem berisi judul, tombol segmen
+     Hari Ini / Bulan Ini, dan navigasi periode; kartu total hijau giok; grafik 6 bulan; ekspor;
+     daftar transaksi periode. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:fillViewport="true">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:title="@string/judul_pendapatan" />
-
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1"
-        android:fillViewport="true">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
+            android:background="@drawable/latar_header"
             android:orientation="vertical"
             android:paddingHorizontal="16dp"
-            android:paddingTop="8dp"
-            android:paddingBottom="24dp">
+            android:paddingTop="12dp"
+            android:paddingBottom="16dp">
 
-            <com.google.android.material.button.MaterialButtonToggleGroup
-                android:id="@+id/grupModePeriode"
+            <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                app:checkedButton="@id/tombolModeHari"
-                app:selectionRequired="true"
-                app:singleSelection="true">
+                android:accessibilityHeading="true"
+                android:text="@string/judul_pendapatan"
+                android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                android:textColor="@color/coklat_tua" />
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tombolModeHari"
-                    style="@style/Widget.InvoiceAkik.Button.Sekunder"
-                    android:layout_width="0dp"
-                    android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/pilihan_hari_ini" />
+            <com.google.android.material.card.MaterialCardView
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="14dp"
+                app:cardBackgroundColor="@color/netral_permukaan"
+                app:cardCornerRadius="28dp"
+                app:cardElevation="0dp"
+                app:contentPadding="4dp"
+                app:strokeWidth="0dp">
 
-                <com.google.android.material.button.MaterialButton
-                    android:id="@+id/tombolModeBulan"
-                    style="@style/Widget.InvoiceAkik.Button.Sekunder"
-                    android:layout_width="0dp"
+                <com.google.android.material.button.MaterialButtonToggleGroup
+                    android:id="@+id/grupModePeriode"
+                    android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_weight="1"
-                    android:text="@string/pilihan_bulan_ini" />
-            </com.google.android.material.button.MaterialButtonToggleGroup>
+                    app:checkedButton="@id/tombolModeHari"
+                    app:selectionRequired="true"
+                    app:singleSelection="true">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tombolModeHari"
+                        style="@style/Widget.InvoiceAkik.Button.Segmen"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/pilihan_hari_ini" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tombolModeBulan"
+                        style="@style/Widget.InvoiceAkik.Button.Segmen"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_weight="1"
+                        android:text="@string/pilihan_bulan_ini" />
+                </com.google.android.material.button.MaterialButtonToggleGroup>
+            </com.google.android.material.card.MaterialCardView>
 
             <LinearLayout
                 android:layout_width="match_parent"
@@ -59,39 +76,32 @@
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tombolPeriodeSebelumnya"
-                    style="@style/Widget.InvoiceAkik.Button.Sekunder"
+                    style="@style/Widget.InvoiceAkik.Button.Bulat"
                     android:layout_width="48dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
                     android:contentDescription="@string/periode_sebelumnya"
-                    android:insetLeft="0dp"
-                    android:insetRight="0dp"
-                    android:minWidth="48dp"
-                    android:padding="0dp"
-                    app:icon="@drawable/ic_chevron_left"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp" />
+                    app:icon="@drawable/ic_chevron_left" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tombolPilihPeriode"
-                    style="@style/Widget.InvoiceAkik.Button.Sekunder"
+                    style="@style/Widget.InvoiceAkik.Button.Teks"
                     android:layout_width="0dp"
                     android:layout_height="wrap_content"
                     android:layout_marginHorizontal="8dp"
-                    android:layout_weight="1" />
+                    android:layout_weight="1"
+                    android:textColor="@color/coklat_tua"
+                    app:icon="@drawable/ic_kalender"
+                    app:iconGravity="textStart"
+                    app:iconSize="20dp"
+                    app:iconTint="@color/coklat" />
 
                 <com.google.android.material.button.MaterialButton
                     android:id="@+id/tombolPeriodeBerikutnya"
-                    style="@style/Widget.InvoiceAkik.Button.Sekunder"
+                    style="@style/Widget.InvoiceAkik.Button.Bulat"
                     android:layout_width="48dp"
-                    android:layout_height="wrap_content"
+                    android:layout_height="48dp"
                     android:contentDescription="@string/periode_berikutnya"
-                    android:insetLeft="0dp"
-                    android:insetRight="0dp"
-                    android:minWidth="48dp"
-                    android:padding="0dp"
-                    app:icon="@drawable/ic_chevron_right"
-                    app:iconGravity="textStart"
-                    app:iconPadding="0dp" />
+                    app:icon="@drawable/ic_chevron_right" />
             </LinearLayout>
 
             <com.google.android.material.button.MaterialButton
@@ -100,32 +110,39 @@
                 android:layout_width="wrap_content"
                 android:layout_height="wrap_content"
                 android:layout_gravity="center_horizontal"
-                android:layout_marginTop="4dp"
                 android:visibility="gone" />
+        </LinearLayout>
+
+        <LinearLayout
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:orientation="vertical"
+            android:paddingHorizontal="16dp">
 
             <!-- Total tetap tampil "Rp0" dengan nama periodenya saat kosong (PRD bagian 6). -->
             <com.google.android.material.card.MaterialCardView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
-                app:cardBackgroundColor="@color/netral_permukaan"
-                app:cardCornerRadius="18dp"
+                android:layout_marginTop="16dp"
+                app:cardBackgroundColor="?attr/colorPrimary"
+                app:cardCornerRadius="22dp"
                 app:cardElevation="0dp"
-                app:strokeColor="@color/netral_garis"
-                app:strokeWidth="1dp">
+                app:strokeWidth="0dp">
 
                 <LinearLayout
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:orientation="vertical"
-                    android:padding="16dp">
+                    android:paddingHorizontal="20dp"
+                    android:paddingVertical="18dp">
 
                     <TextView
                         android:id="@+id/teksNamaPeriode"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
-                        android:textAppearance="?attr/textAppearanceBodyLarge"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:alpha="0.85"
+                        android:textAppearance="?attr/textAppearanceTitleSmall"
+                        android:textColor="?attr/colorOnPrimary" />
 
                     <TextView
                         android:id="@+id/teksTotalPendapatan"
@@ -133,59 +150,34 @@
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
                         android:textAppearance="?attr/textAppearanceHeadlineMedium"
-                        android:textColor="?attr/colorOnSurface"
-                        android:textStyle="bold" />
+                        android:textColor="?attr/colorOnPrimary" />
 
                     <TextView
                         android:id="@+id/teksJumlahTransaksiPeriode"
                         android:layout_width="match_parent"
                         android:layout_height="wrap_content"
                         android:layout_marginTop="4dp"
+                        android:alpha="0.85"
                         android:textAppearance="?attr/textAppearanceBodyMedium"
-                        android:textColor="?attr/colorOnSurfaceVariant" />
+                        android:textColor="?attr/colorOnPrimary" />
 
                 </LinearLayout>
             </com.google.android.material.card.MaterialCardView>
 
-            <!-- Fitur opsional bulanan: ekspor CSV/PDF dan grafik 6 bulan terakhir (PRD bagian 4 & 6). -->
+            <!-- Fitur opsional bulanan: grafik 6 bulan terakhir dan ekspor CSV/PDF (PRD bagian 4 & 6). -->
             <LinearLayout
                 android:id="@+id/bagianBulananEkstra"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="12dp"
+                android:layout_marginTop="14dp"
                 android:orientation="vertical"
                 android:visibility="gone">
-
-                <LinearLayout
-                    android:layout_width="match_parent"
-                    android:layout_height="wrap_content"
-                    android:orientation="horizontal">
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/tombolEksporCsv"
-                        style="@style/Widget.InvoiceAkik.Button.Pilihan"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginEnd="6dp"
-                        android:layout_weight="1"
-                        android:text="@string/tombol_ekspor_csv" />
-
-                    <com.google.android.material.button.MaterialButton
-                        android:id="@+id/tombolEksporPdf"
-                        style="@style/Widget.InvoiceAkik.Button.Pilihan"
-                        android:layout_width="0dp"
-                        android:layout_height="wrap_content"
-                        android:layout_marginStart="6dp"
-                        android:layout_weight="1"
-                        android:text="@string/tombol_ekspor_pdf" />
-                </LinearLayout>
 
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginTop="12dp"
                     app:cardBackgroundColor="@color/netral_permukaan"
-                    app:cardCornerRadius="18dp"
+                    app:cardCornerRadius="22dp"
                     app:cardElevation="0dp"
                     app:strokeColor="@color/netral_garis"
                     app:strokeWidth="1dp">
@@ -201,7 +193,7 @@
                             android:layout_height="wrap_content"
                             android:text="@string/judul_grafik_pendapatan"
                             android:textAppearance="?attr/textAppearanceTitleMedium"
-                            android:textColor="?attr/colorOnSurface" />
+                            android:textColor="@color/coklat_tua" />
 
                         <com.shevanka.invoiceakik.ui.GrafikPendapatanView
                             android:id="@+id/grafikPendapatan"
@@ -210,16 +202,45 @@
                             android:layout_marginTop="12dp" />
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
+
+                <LinearLayout
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="12dp"
+                    android:orientation="horizontal">
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tombolEksporCsv"
+                        style="@style/Widget.InvoiceAkik.Button.Sekunder"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginEnd="6dp"
+                        android:layout_weight="1"
+                        android:text="@string/tombol_ekspor_csv"
+                        app:icon="@drawable/ic_file"
+                        app:iconSize="18dp" />
+
+                    <com.google.android.material.button.MaterialButton
+                        android:id="@+id/tombolEksporPdf"
+                        style="@style/Widget.InvoiceAkik.Button.Sekunder"
+                        android:layout_width="0dp"
+                        android:layout_height="wrap_content"
+                        android:layout_marginStart="6dp"
+                        android:layout_weight="1"
+                        android:text="@string/tombol_ekspor_pdf"
+                        app:icon="@drawable/ic_file"
+                        app:iconSize="18dp" />
+                </LinearLayout>
             </LinearLayout>
 
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:layout_marginTop="24dp"
-                android:layout_marginBottom="4dp"
+                android:layout_marginBottom="8dp"
                 android:text="@string/judul_daftar_transaksi_periode"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorOnSurface" />
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="@color/coklat_tua" />
 
             <TextView
                 android:id="@+id/teksKosongPendapatan"
@@ -235,8 +256,6 @@
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
-
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-</LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

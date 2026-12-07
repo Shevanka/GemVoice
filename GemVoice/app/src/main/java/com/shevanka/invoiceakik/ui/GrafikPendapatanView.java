@@ -12,6 +12,7 @@ import android.view.View;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.core.content.ContextCompat;
+import androidx.core.content.res.ResourcesCompat;
 
 import com.shevanka.invoiceakik.R;
 import com.shevanka.invoiceakik.util.FormatRupiah;
@@ -66,7 +67,9 @@ public class GrafikPendapatanView extends View {
 
     private void inisialisasi(Context context) {
         paintBatangAktif.setColor(ContextCompat.getColor(context, R.color.giok));
-        paintBatangBiasa.setColor(ContextCompat.getColor(context, R.color.giok_muda));
+        // Desain Figma: batang bulan lain coklat transparan, bulan terpilih hijau giok.
+        paintBatangBiasa.setColor(ContextCompat.getColor(context, R.color.coklat));
+        paintBatangBiasa.setAlpha(115);
 
         paintGarisDasar.setColor(ContextCompat.getColor(context, R.color.netral_garis));
         paintGarisDasar.setStrokeWidth(dpKePx(1));
@@ -80,10 +83,17 @@ public class GrafikPendapatanView extends View {
         paintLabel.setTextSize(teksKecil);
         paintLabel.setTextAlign(Paint.Align.CENTER);
 
-        paintLabelAktif.setColor(ContextCompat.getColor(context, R.color.netral_teks));
+        paintLabelAktif.setColor(ContextCompat.getColor(context, R.color.giok));
         paintLabelAktif.setTextSize(teksKecil);
         paintLabelAktif.setTextAlign(Paint.Align.CENTER);
-        paintLabelAktif.setTypeface(Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
+        // Font Plus Jakarta Sans seperti teks lain; isEditMode() agar pratinjau layout Android Studio tetap jalan.
+        Typeface fontBiasa = isInEditMode() ? null : ResourcesCompat.getFont(context, R.font.plus_jakarta_sans_semibold);
+        Typeface fontTebal = isInEditMode() ? null : ResourcesCompat.getFont(context, R.font.plus_jakarta_sans_extrabold);
+        paintNilai.setTypeface(fontBiasa);
+        paintLabel.setTypeface(fontBiasa);
+        paintLabelAktif.setTypeface(fontTebal != null
+                ? fontTebal
+                : Typeface.create(Typeface.DEFAULT, Typeface.BOLD));
 
         radiusSudut = dpKePx(6);
         jarakLabel = dpKePx(6);

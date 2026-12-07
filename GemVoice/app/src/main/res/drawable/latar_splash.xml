@@ -1,0 +1,10 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Layar pembuka (Android 7-11): latar krem + logo di tengah. Android 12+ memakai splash sistem (values-v31). -->
+<layer-list xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:drawable="@color/splash_latar" />
+    <item
+        android:width="120dp"
+        android:height="155dp"
+        android:drawable="@drawable/ic_logo_splash"
+        android:gravity="center" />
+</layer-list>

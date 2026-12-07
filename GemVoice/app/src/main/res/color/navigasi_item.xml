@@ -1,0 +1,6 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon dan label navigasi bawah: hijau giok saat aktif, redup saat tidak. -->
+<selector xmlns:android="http://schemas.android.com/apk/res/android">
+    <item android:color="@color/giok" android:state_checked="true" />
+    <item android:color="@color/netral_teks_redup" />
+</selector>

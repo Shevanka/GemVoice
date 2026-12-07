@@ -2,6 +2,9 @@ package com.shevanka.invoiceakik.ui;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.text.SpannableString;
+import android.text.Spanned;
+import android.text.style.ForegroundColorSpan;
 import android.view.LayoutInflater;
 import android.view.View;
 import android.view.ViewGroup;
@@ -10,6 +13,7 @@ import android.widget.TextView;
 
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
+import androidx.core.content.ContextCompat;
 import androidx.fragment.app.Fragment;
 
 import com.google.android.material.button.MaterialButton;
@@ -24,15 +28,16 @@ import java.util.List;
 
 /**
  * Layar 1 (PRD bagian 6): Beranda.
- * Menampilkan satu baris ringkasan hari ini, tombol utama + Transaksi Baru,
- * tombol teks Atur Jasa di pojok kanan atas, daftar pesanan yang belum diambil
- * (jika ada), dan 5 transaksi terakhir.
+ * Mengikuti desain Figma "02 Beranda": header krem dengan logo, tombol teks Atur Jasa,
+ * dan ilustrasi kios; kartu ringkasan pendapatan hari ini; tombol utama + Transaksi Baru;
+ * daftar pesanan yang belum diambil (jika ada); dan 5 transaksi terakhir.
  */
 public class BerandaFragment extends Fragment {
 
     private static final int JUMLAH_TERAKHIR = 5;
 
     private TransaksiDao transaksiDao;
+    private TextView teksTotalHariIni;
     private TextView teksRingkasan;
     private TextView teksKosongHariIni;
     private View bagianBelumDiambil;
@@ -53,7 +58,9 @@ public class BerandaFragment extends Fragment {
         super.onViewCreated(view, savedInstanceState);
 
         transaksiDao = new TransaksiDao(DatabaseHelper.getInstance(requireContext()));
+        teksTotalHariIni = view.findViewById(R.id.teksTotalHariIni);
         teksRingkasan = view.findViewById(R.id.teksRingkasan);
+        warnaiMerek(view.findViewById(R.id.teksMerek));
         teksKosongHariIni = view.findViewById(R.id.teksKosongHariIni);
         bagianBelumDiambil = view.findViewById(R.id.bagianBelumDiambil);
         teksJudulBelumDiambil = view.findViewById(R.id.teksJudulBelumDiambil);
@@ -80,8 +87,9 @@ public class BerandaFragment extends Fragment {
         long total = transaksiDao.totalPadaHari(hariIni);
         long jumlah = transaksiDao.jumlahPadaHari(hariIni);
 
+        teksTotalHariIni.setText(FormatRupiah.rupiah(total));
         teksRingkasan.setText(getString(R.string.ringkasan_hari_ini,
-                FormatRupiah.rupiah(total), (int) jumlah));
+                (int) jumlah, TanggalUtil.tampilHari(hariIni)));
         teksKosongHariIni.setVisibility(jumlah == 0 ? View.VISIBLE : View.GONE);
 
         LayoutInflater inflater = LayoutInflater.from(requireContext());
@@ -115,15 +123,19 @@ public class BerandaFragment extends Fragment {
         }
     }
 
+    /** "GemVoice": "Gem" coklat tua dan "Voice" hijau giok, seperti logo di desain. */
+    private void warnaiMerek(TextView teksMerek) {
+        String merek = getString(R.string.app_name);
+        SpannableString berwarna = new SpannableString(merek);
+        int batas = Math.min(3, merek.length());
+        berwarna.setSpan(new ForegroundColorSpan(ContextCompat.getColor(requireContext(), R.color.giok)),
+                batas, merek.length(), Spanned.SPAN_EXCLUSIVE_EXCLUSIVE);
+        teksMerek.setText(berwarna);
+    }
+
     private void tambahkanBarisTransaksi(LayoutInflater inflater, LinearLayout container, Transaksi t) {
         View baris = inflater.inflate(R.layout.item_transaksi, container, false);
-        ((TextView) baris.findViewById(R.id.teksNama)).setText(t.getNamaPelanggan());
-        ((TextView) baris.findViewById(R.id.teksKeterangan)).setText(getString(
-                R.string.keterangan_baris_transaksi,
-                t.getNoInvoice(),
-                TanggalUtil.tampil(t.getTanggal())));
-        BarisTransaksiBinder.ikatStatus(baris.findViewById(R.id.teksStatusBaris), t);
-        ((TextView) baris.findViewById(R.id.teksTotal)).setText(FormatRupiah.rupiah(t.getTotal()));
+        BarisTransaksiBinder.ikat(baris, t, t.getNamaPelanggan());
         baris.setOnClickListener(v -> DetailInvoiceActivity.buka(requireContext(), t.getId()));
         container.addView(baris);
     }

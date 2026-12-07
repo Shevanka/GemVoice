@@ -1,13 +1,14 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">Invoice Kios Akik</string>
+    <string name="app_name">GemVoice</string>
 
     <!-- Muncul di baris pertama dan terakhir pesan invoice WA. Ganti dengan data kios asli. -->
     <string name="nama_kios">Kios Batu Akik</string>
     <string name="alamat_kios"></string>
 
     <string name="judul_beranda">Beranda</string>
-    <string name="ringkasan_hari_ini">Hari ini: %1$s dari %2$d transaksi</string>
+    <string name="label_pendapatan_hari_ini">Pendapatan hari ini</string>
+    <string name="ringkasan_hari_ini">dari %1$d transaksi · %2$s</string>
     <string name="judul_transaksi_terakhir">Transaksi terakhir</string>
     <string name="kosong_beranda">Belum ada transaksi hari ini. Tekan + Transaksi Baru untuk mulai.</string>
     <string name="kosong_riwayat">Belum ada transaksi yang tersimpan.</string>
@@ -15,7 +16,6 @@
 
     <!-- Form Transaksi -->
     <string name="judul_form_transaksi">Transaksi Baru</string>
-    <string name="label_tanggal_otomatis">Tanggal: %1$s</string>
     <string name="label_nama_pelanggan">Nama pelanggan</string>
     <string name="label_no_wa">No. WhatsApp (opsional)</string>
     <string name="bantuan_no_wa">Contoh: 081234567890</string>
@@ -59,7 +59,7 @@
     <string name="saran_pelanggan_wa">%1$s (%2$s)</string>
     <string name="item_rincian_jasa">%1$d. %2$s</string>
     <string name="tombol_atur_jasa">Atur Jasa</string>
-    <string name="keterangan_baris_transaksi">%1$s · %2$s</string>
+    <string name="keterangan_baris_jasa">%1$s · %2$d jasa</string>
 
     <!-- Pelanggan & Riwayat -->
     <string name="judul_pelanggan">Pelanggan</string>
@@ -163,4 +163,9 @@
     <string name="hint_alamat_kios">Contoh: Pasar Batu Akik Blok A No. 5</string>
     <string name="error_nama_kios_wajib">Nama kios wajib diisi</string>
     <string name="snackbar_profil_kios_disimpan">Profil kios diperbarui</string>
+    <string name="jumlah_pelanggan_tersimpan">%1$d pelanggan tersimpan</string>
+    <string name="label_total_periode">Total %1$s</string>
+    <string name="judul_tanggal_otomatis">Tanggal (terisi otomatis)</string>
+    <string name="label_invoice_kop">INVOICE</string>
+    <string name="judul_daftar_jasa_kelola">Daftar jasa</string>
 </resources>

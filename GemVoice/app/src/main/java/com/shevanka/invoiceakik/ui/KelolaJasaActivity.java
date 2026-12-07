@@ -1,9 +1,11 @@
 package com.shevanka.invoiceakik.ui;
 
+import android.graphics.Color;
 import android.net.Uri;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -212,17 +214,25 @@ public class KelolaJasaActivity extends AppCompatActivity {
             TextView teksStatus = itemView.findViewById(R.id.teksStatusDisembunyikan);
             MaterialButton tombolUbah = itemView.findViewById(R.id.tombolUbahJasa);
             MaterialButton tombolToggleAktif = itemView.findViewById(R.id.tombolToggleAktifJasa);
+            ImageView gambarJasa = itemView.findViewById(R.id.gambarJasaKelola);
+            View bingkaiPutus = itemView.findViewById(R.id.bingkaiPutusJasa);
 
             teksNama.setText(jasa.getNamaJasa());
+            gambarJasa.setImageResource(IkonJasa.untuk(jasa.getNamaJasa()));
             teksHarga.setText(FormatRupiah.rupiah(jasa.getHargaDasar()));
 
             if (jasa.isAktif()) {
                 kartu.setAlpha(1f);
+                bingkaiPutus.setVisibility(View.GONE);
                 teksStatus.setVisibility(View.GONE);
                 tombolToggleAktif.setText(R.string.tombol_sembunyikan);
                 tombolToggleAktif.setOnClickListener(v -> sembunyikanJasa(jasa));
             } else {
-                kartu.setAlpha(0.7f);
+                // Jasa tersembunyi: kartu transparan berbingkai putus-putus (desain Figma).
+                kartu.setAlpha(0.75f);
+                kartu.setCardBackgroundColor(Color.TRANSPARENT);
+                kartu.setStrokeWidth(0);
+                bingkaiPutus.setVisibility(View.VISIBLE);
                 teksStatus.setVisibility(View.VISIBLE);
                 tombolToggleAktif.setText(R.string.tombol_tampilkan);
                 tombolToggleAktif.setOnClickListener(v -> tampilkanJasa(jasa));

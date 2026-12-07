@@ -26,6 +26,9 @@ public class MainActivity extends AppCompatActivity {
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        // Manifest memakai Theme.InvoiceAkik.Splash agar logo tampil selama aplikasi dimuat;
+        // setelah siap, ganti ke tema utama sebelum layout dibuat.
+        setTheme(R.style.Theme_InvoiceAkik_Utama);
         super.onCreate(savedInstanceState);
         setContentView(R.layout.activity_main);
 

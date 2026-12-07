@@ -5,6 +5,7 @@ import android.content.Intent;
 import android.os.Bundle;
 import android.view.LayoutInflater;
 import android.view.View;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 import android.widget.Toast;
@@ -143,6 +144,8 @@ public class DetailInvoiceActivity extends AppCompatActivity {
             TextView teksNamaJasa = baris.findViewById(R.id.teksNamaJasa);
             TextView teksHargaJasa = baris.findViewById(R.id.teksHargaJasa);
             TextView teksCatatanJasa = baris.findViewById(R.id.teksCatatanJasa);
+            ImageView gambarJasa = baris.findViewById(R.id.gambarJasaRincian);
+            gambarJasa.setImageResource(IkonJasa.untuk(item.getNamaJasa()));
 
             teksNamaJasa.setText(getString(R.string.item_rincian_jasa, i + 1, item.getNamaJasa()));
             teksHargaJasa.setText(FormatRupiah.rupiah(item.getHarga()));

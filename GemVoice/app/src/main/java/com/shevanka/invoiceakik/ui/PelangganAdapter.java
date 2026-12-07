@@ -84,6 +84,7 @@ public class PelangganAdapter extends RecyclerView.Adapter<PelangganAdapter.View
     public void onBindViewHolder(@NonNull ViewHolder holder, int position) {
         Pelanggan pelanggan = daftar.get(position);
         Context context = holder.itemView.getContext();
+        holder.teksInisial.setText(inisial(pelanggan.getNama()));
         holder.teksNama.setText(pelanggan.getNama());
         holder.teksNoWa.setText(pelanggan.punyaNoWa()
                 ? pelanggan.getNoWa()
@@ -102,13 +103,27 @@ public class PelangganAdapter extends RecyclerView.Adapter<PelangganAdapter.View
         return daftar.size();
     }
 
+    /** "Budi Santoso" menjadi "BS", "Hendra" menjadi "HE": untuk avatar bulat di daftar pelanggan. */
+    static String inisial(String nama) {
+        if (nama == null || nama.trim().isEmpty()) {
+            return "?";
+        }
+        String[] kata = nama.trim().split("\\s+");
+        String hasil = kata.length >= 2
+                ? kata[0].substring(0, 1) + kata[1].substring(0, 1)
+                : kata[0].substring(0, Math.min(2, kata[0].length()));
+        return hasil.toUpperCase(java.util.Locale.ROOT);
+    }
+
     static final class ViewHolder extends RecyclerView.ViewHolder {
+        final TextView teksInisial;
         final TextView teksNama;
         final TextView teksNoWa;
         final TextView teksJumlahTransaksi;
 
         ViewHolder(@NonNull View itemView) {
             super(itemView);
+            teksInisial = itemView.findViewById(R.id.teksInisial);
             teksNama = itemView.findViewById(R.id.teksNamaPelanggan);
             teksNoWa = itemView.findViewById(R.id.teksNoWaPelanggan);
             teksJumlahTransaksi = itemView.findViewById(R.id.teksJumlahTransaksi);

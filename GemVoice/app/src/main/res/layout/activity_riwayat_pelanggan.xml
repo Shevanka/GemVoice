@@ -13,6 +13,7 @@
 
         <com.google.android.material.appbar.MaterialToolbar
             android:id="@+id/toolbar"
+            style="@style/Widget.InvoiceAkik.Toolbar"
             android:layout_width="match_parent"
             android:layout_height="?attr/actionBarSize"
             app:navigationContentDescription="@string/navigasi_kembali"
@@ -36,11 +37,10 @@
                 <com.google.android.material.card.MaterialCardView
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    app:cardBackgroundColor="@color/netral_permukaan"
-                    app:cardCornerRadius="18dp"
+                    app:cardBackgroundColor="@color/krem"
+                    app:cardCornerRadius="22dp"
                     app:cardElevation="0dp"
-                    app:strokeColor="@color/netral_garis"
-                    app:strokeWidth="1dp">
+                    app:strokeWidth="0dp">
 
                     <LinearLayout
                         android:layout_width="match_parent"
@@ -50,28 +50,57 @@
                         android:paddingTop="16dp"
                         android:paddingBottom="8dp">
 
-                        <TextView
-                            android:id="@+id/teksNamaPelanggan"
+                        <!-- Kop pelanggan: lingkaran inisial + nama + nomor WA (desain Figma). -->
+                        <LinearLayout
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                            android:textColor="?attr/colorOnSurface"
-                            android:textStyle="bold" />
+                            android:gravity="center_vertical"
+                            android:orientation="horizontal">
 
-                        <TextView
-                            android:id="@+id/teksNoWaPelanggan"
-                            android:layout_width="match_parent"
-                            android:layout_height="wrap_content"
-                            android:layout_marginTop="4dp"
-                            android:textAppearance="?attr/textAppearanceBodyLarge"
-                            android:textColor="?attr/colorOnSurfaceVariant" />
+                            <TextView
+                                android:id="@+id/teksInisialRiwayat"
+                                android:layout_width="56dp"
+                                android:layout_height="56dp"
+                                android:background="@drawable/latar_lingkaran_putih"
+                                android:fontFamily="@font/plus_jakarta_sans_extrabold"
+                                android:gravity="center"
+                                android:importantForAccessibility="no"
+                                android:textColor="@color/coklat_tua"
+                                android:textSize="20sp" />
+
+                            <LinearLayout
+                                android:layout_width="0dp"
+                                android:layout_height="wrap_content"
+                                android:layout_marginStart="14dp"
+                                android:layout_weight="1"
+                                android:orientation="vertical">
+
+                                <TextView
+                                    android:id="@+id/teksNamaPelanggan"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:textAppearance="?attr/textAppearanceHeadlineSmall"
+                                    android:textColor="@color/coklat_tua" />
+
+                                <TextView
+                                    android:id="@+id/teksNoWaPelanggan"
+                                    android:layout_width="match_parent"
+                                    android:layout_height="wrap_content"
+                                    android:layout_marginTop="2dp"
+                                    android:textAppearance="?attr/textAppearanceBodyLarge"
+                                    android:textColor="?attr/colorOnSurfaceVariant" />
+                            </LinearLayout>
+                        </LinearLayout>
 
                         <TextView
                             android:id="@+id/teksRingkasanPelanggan"
                             android:layout_width="match_parent"
                             android:layout_height="wrap_content"
-                            android:layout_marginTop="8dp"
-                            android:textAppearance="?attr/textAppearanceTitleMedium"
+                            android:layout_marginTop="12dp"
+                            android:background="@drawable/latar_chip_giok"
+                            android:paddingHorizontal="12dp"
+                            android:paddingVertical="8dp"
+                            android:textAppearance="?attr/textAppearanceTitleSmall"
                             android:textColor="?attr/colorPrimary" />
 
                         <com.google.android.material.button.MaterialButton
@@ -81,7 +110,8 @@
                             android:layout_height="wrap_content"
                             android:layout_gravity="end"
                             android:layout_marginTop="4dp"
-                            android:text="@string/tombol_ubah_pelanggan" />
+                            android:text="@string/tombol_ubah_pelanggan"
+                            android:textColor="@color/coklat_tua" />
 
                     </LinearLayout>
                 </com.google.android.material.card.MaterialCardView>
@@ -90,10 +120,10 @@
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
                     android:layout_marginTop="24dp"
-                    android:layout_marginBottom="4dp"
+                    android:layout_marginBottom="8dp"
                     android:text="@string/judul_riwayat_transaksi"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="?attr/colorOnSurface" />
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="@color/coklat_tua" />
 
                 <TextView
                     android:id="@+id/teksKosongRiwayat"

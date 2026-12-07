@@ -44,7 +44,7 @@ Aplikasi memiliki **4 alur bisnis utama** dan 1 kelompok alur pendukung.
 6. Menekan **Simpan & Buat Invoice**: objek `Transaksi` divalidasi (`isValid()`), total dihitung (`hitungTotal()`), lalu `TransaksiDao.simpanBaru()` menyimpan pelanggan baru (bila perlu), header transaksi, dan semua item dalam **satu database transaction**, sekaligus membuat nomor `INV-YYYYMMDD-XXX` (`NomorInvoiceUtil.berikutnya()`).
 7. Aplikasi membuka **Detail Invoice**.
 
-**Class yang terlibat:** `FormTransaksiActivity`, `Pelanggan`, `Jasa`, `Transaksi`, `DetailTransaksi`, `StatusPesanan`, `PelangganDao`, `JasaDao`, `TransaksiDao`, `NomorWaUtil`, `NomorInvoiceUtil`, `TanggalUtil`, `FormatRupiah`, `PemisahRibuanWatcher`.
+**Class yang terlibat:** `FormTransaksiActivity`, `Pelanggan`, `Jasa`, `Transaksi`, `DetailTransaksi`, `StatusPesanan`, `PelangganDao`, `JasaDao`, `TransaksiDao`, `NomorWaUtil`, `NomorInvoiceUtil`, `TanggalUtil`, `FormatRupiah`, `PemisahRibuanWatcher`, `IkonJasa`.
 
 #### A2. Mengirim invoice ke pelanggan
 
@@ -63,7 +63,7 @@ Aplikasi memiliki **4 alur bisnis utama** dan 1 kelompok alur pendukung.
 3. Di **Detail Invoice**, status diubah menjadi **Selesai** lalu **Diambil** (`TransaksiDao.ubahStatusPesanan()`).
 4. Bila ada DP, sisa pembayaran dihitung otomatis (`Transaksi.getSisaPembayaran()`) dan bisa dilunasi dengan **Tandai Lunas** (`Transaksi.lunasi()`, `TransaksiDao.lunasi()`).
 
-**Class yang terlibat:** `BerandaFragment`, `DetailInvoiceActivity`, `Transaksi`, `StatusPesanan`, `TransaksiDao`, `BarisTransaksiBinder`.
+**Class yang terlibat:** `BerandaFragment`, `DetailInvoiceActivity`, `Transaksi`, `StatusPesanan`, `TransaksiDao`, `BarisTransaksiBinder`, `IkonJasa`.
 
 #### A4. Merekap dan mengekspor pendapatan
 
@@ -137,6 +137,19 @@ Desain UI/UX dibuat di Figma (*GemVoice UI/UX*) dengan nuansa krem hangat dan ak
 | Hijau WA | `#15803D` | Khusus tombol **Kirim ke WA** |
 
 Logo aplikasi berupa **cincin batu akik hijau giok dengan struk invoice**, tersedia sebagai ikon adaptif (termasuk ikon bertema Android 13+) dan ikon PNG untuk Android 7.x. Tema `DayNight` tetap mengikuti pengaturan HP; mode gelap memakai versi hangat dari palet yang sama.
+
+Elemen desain Figma yang diterapkan di aplikasi:
+
+| Elemen | Penerapan |
+| --- | --- |
+| Huruf | **Plus Jakarta Sans** (lisensi SIL OFL, lihat `docs/licenses/`) untuk seluruh teks lewat `textAppearance` tema |
+| Splash screen | Logo di atas latar krem saat aplikasi dibuka (`Theme.InvoiceAkik.Splash`, memakai API SplashScreen di Android 12+) |
+| Ikon jasa | Cincin, patri, cuci, dan patri+cuci (vector) dipilih otomatis dari nama jasa oleh `IkonJasa`; jasa lain memakai logo |
+| Beranda | Header krem dengan ilustrasi kios, kartu "Pendapatan hari ini" yang menumpuk di bawah header |
+| Daftar | Baris berbentuk kartu: lingkaran ikon jasa atau inisial pelanggan, tanggal singkat, total, dan chip status |
+| Pendapatan | Tombol segmen Hari Ini / Bulan Ini, navigasi periode bulat, kartu total hijau giok, grafik 6 bulan (bulan terpilih hijau) |
+| Form & Detail | Kolom isian putih bersudut, tanggal otomatis bergembok, kop invoice berlogo dengan garis putus-putus |
+| Atur Jasa | Kartu Profil Kios krem di atas; jasa tersembunyi tampil dengan bingkai putus-putus |
 
 ---
 
@@ -255,7 +268,7 @@ public abstract class BaseDao<T extends Entitas> {
 
 ## Class Diagram
 
-Class diagram dibagi dua agar tetap terbaca. Keduanya bersama-sama memuat **seluruh 39 tipe Java** (class, abstract class, interface, dan enum) di `app/src/main/java`.
+Class diagram dibagi dua agar tetap terbaca. Keduanya bersama-sama memuat **seluruh 40 tipe Java** (class, abstract class, interface, dan enum) di `app/src/main/java`.
 
 **Notasi:** `<|--` inheritance · `<|..` realisasi interface · `*--` composition · `o--` aggregation · `-->` association · `..>` dependency.
 
@@ -560,6 +573,10 @@ classDiagram
     class BarisTransaksiBinder {
         <<utility>>
     }
+    class IkonJasa {
+        <<utility>>
+        +untuk(String)$ int
+    }
     class GrafikPendapatanView {
         <<custom View>>
         +setData(List~Batang~) void
@@ -616,6 +633,10 @@ classDiagram
     KelolaJasaActivity ..> PemisahRibuanWatcher
 
     BarisTransaksiBinder ..> Transaksi
+    BarisTransaksiBinder ..> IkonJasa
+    FormTransaksiActivity ..> IkonJasa
+    DetailInvoiceActivity ..> IkonJasa
+    KelolaJasaActivity ..> IkonJasa
     GrafikPendapatanView ..> FormatRupiah
     PemisahRibuanWatcher ..> FormatRupiah
 ```
@@ -694,11 +715,12 @@ GemVoice/
     │   ├── ui/         # MainActivity, BerandaFragment, PelangganFragment, PendapatanFragment,
     │   │               # FormTransaksiActivity, DetailInvoiceActivity, RiwayatPelangganActivity,
     │   │               # KelolaJasaActivity, PelangganAdapter, BarisTransaksiBinder,
-    │   │               # GrafikPendapatanView, PemisahRibuanWatcher
+    │   │               # GrafikPendapatanView, PemisahRibuanWatcher, IkonJasa
     │   └── util/       # FormatRupiah, NomorInvoiceUtil, NomorWaUtil, TanggalUtil
     └── test/java/com/shevanka/invoiceakik/
         ├── model/      # TransaksiTest
         ├── service/    # InvoiceFormatterTest, RekapDanBackupTest
+        ├── ui/         # TampilanBarisTest
         └── util/       # FormatDanNomorInvoiceTest, NomorWaUtilTest
 ```
 
@@ -755,7 +777,7 @@ Pengujian dilakukan dalam dua lapis: **unit test otomatis** untuk logika bisnis 
 
 ### 1. Unit Test (JUnit 4)
 
-Total **40 unit test** di `GemVoice/app/src/test/java/`. Jalankan dari folder `GemVoice/`:
+Total **47 unit test** di `GemVoice/app/src/test/java/`. Jalankan dari folder `GemVoice/`:
 
 ```bat
 gradlew.bat testDebugUnitTest
@@ -765,10 +787,11 @@ Laporan HTML tersedia di `GemVoice/app/build/reports/tests/testDebugUnitTest/ind
 
 | Class test | Jumlah | Yang diuji |
 | --- | --- | --- |
-| `model/TransaksiTest` | 19 | Total dihitung dari semua item; hapus dan urungkan item; transaksi tanpa item tidak valid; harga `0` ditolak; daftar item tidak bisa diubah dari luar (encapsulation); `isValid()` dipanggil lewat tipe induk `Entitas` (polymorphism); validasi nama pelanggan dan jasa; normalisasi no. WA lewat setter; `Invoice.bisaDikirimKeWa()`; status pesanan default dan parsing kode; uang muka negatif ditolak, sisa pembayaran, pelunasan, dan DP melebihi total |
+| `model/TransaksiTest` | 20 | Total dihitung dari semua item; hapus dan urungkan item; transaksi tanpa item tidak valid; harga `0` ditolak; daftar item tidak bisa diubah dari luar (encapsulation); `isValid()` dipanggil lewat tipe induk `Entitas` (polymorphism); validasi nama pelanggan dan jasa; normalisasi no. WA lewat setter; `Invoice.bisaDikirimKeWa()`; status pesanan default dan parsing kode; uang muka negatif ditolak, sisa pembayaran, pelunasan, dan DP melebihi total; jumlah jasa untuk baris daftar |
 | `service/InvoiceFormatterTest` | 6 | Pesan WA sama persis dengan contoh di PRD; alamat kios ditambahkan bila diisi; rincian DP dan sisa; status lunas; `ProfilKios` merapikan spasi dan menolak nama kosong |
 | `service/RekapDanBackupTest` | 2 | Ekspor CSV lewat `PenyeksporRekap` (BOM, header, *escape* koma, ringkasan); validasi header file SQLite saat restore |
-| `util/FormatDanNomorInvoiceTest` | 9 | Format rupiah dan input ribuan; nomor invoice pertama dan berikutnya (`INV-YYYYMMDD-XXX`); tanggal berbahasa Indonesia; geser periode hari/bulan; tanggal tidak valid ditolak; format ringkas grafik (`250rb`, `1,5jt`); daftar 6 bulan lintas tahun |
+| `ui/TampilanBarisTest` | 4 | Ikon jasa dipilih dari nama jasa (termasuk patri+cuci); jasa tak dikenal memakai logo; inisial pelanggan dari dua kata pertama, satu kata, dan nama kosong |
+| `util/FormatDanNomorInvoiceTest` | 11 | Format rupiah dan input ribuan; nomor invoice pertama dan berikutnya (`INV-YYYYMMDD-XXX`); tanggal berbahasa Indonesia; geser periode hari/bulan; tanggal tidak valid ditolak; format ringkas grafik (`250rb`, `1,5jt`); daftar 6 bulan lintas tahun; tanggal singkat `7 Des, 14:25` untuk baris transaksi |
 | `util/NomorWaUtilTest` | 4 | `08xxx` menjadi `628xxx`; spasi, strip, dan `+` dibuang; nomor salah ditolak; tautan `wa.me` memakai `%20` untuk spasi |
 
 Contoh pengujian polymorphism lewat tipe induk:
@@ -827,7 +850,7 @@ Simpan tangkapan layar aplikasi dari Emulator / HP (menggunakan **data contoh**,
 | No | Persyaratan | Pemenuhan di GemVoice | Lihat |
 | --- | --- | --- | --- |
 | 1 | Domain aplikasi | Kebutuhan nyata: pencatatan transaksi dan invoice kios jasa batu akik | [Analisis Kebutuhan](#analisis-kebutuhan-dan-alur-bisnis) |
-| 2 | Minimal 10 class | **39 tipe Java** (36 class termasuk 2 abstract class, 2 interface, 1 enum) di 5 package: `model` 9, `database` 6, `service` 8, `ui` 12, `util` 4. Setiap tipe terlibat dalam minimal satu alur bisnis | [Class Diagram](#class-diagram) |
+| 2 | Minimal 10 class | **40 tipe Java** (37 class termasuk 2 abstract class, 2 interface, 1 enum) di 5 package: `model` 9, `database` 6, `service` 8, `ui` 13, `util` 4. Setiap tipe terlibat dalam minimal satu alur bisnis | [Class Diagram](#class-diagram) |
 | 3 | Minimal 3 alur bisnis | 4 alur utama: A1 transaksi & invoice, A2 kirim invoice, A3 status pesanan & pelunasan, A4 rekap & ekspor | [Alur Bisnis](#alur-bisnis-utama) |
 | 4 | Encapsulation | Semua atribut model `private`; setter memvalidasi (`setHarga`, `setNoWa`, `setUangMuka`); daftar item hanya bisa dibaca (`unmodifiableList`) | [Konsep OOP](#penerapan-konsep-oop) |
 | 5 | Minimal 1 hierarki inheritance | 3 hierarki: `Entitas` → 4 model, `BaseDao<T>` → 3 DAO, `SQLiteOpenHelper` → `DatabaseHelper` | [Relationship](#relationship-antar-class) |
@@ -837,7 +860,7 @@ Simpan tangkapan layar aplikasi dari Emulator / HP (menggunakan **data contoh**,
 | 9 | Relationship | Dependency, association, aggregation, dan composition, lengkap dengan contoh | [Relationship](#relationship-antar-class) |
 | 10 | Array / Collection | `List<DetailTransaksi>`, `List<Transaksi>`, `Map<String, Long>`, `Map<Long, Long>` | [Relationship](#relationship-antar-class) |
 | 11 | Design Pattern | Singleton, Strategy, DAO, Template Method | [Design Pattern](#design-pattern) |
-| 12 | UML Class Diagram lengkap | 2 diagram yang bersama-sama memuat seluruh 39 tipe Java beserta atribut, method, dan relasinya | [Class Diagram](#class-diagram) |
+| 12 | UML Class Diagram lengkap | 2 diagram yang bersama-sama memuat seluruh 40 tipe Java beserta atribut, method, dan relasinya | [Class Diagram](#class-diagram) |
 | 13 | Dapat dikompilasi dan dijalankan | `gradlew.bat testDebugUnitTest assembleDebug` → `BUILD SUCCESSFUL`; APK dapat di-install dan dijalankan di emulator maupun HP Android | [Build](#2-build-apk--jalankan-unit-test) |
 | 14 | Dokumentasi | Deskripsi sistem, analisis, desain (UML, ERD, pattern), implementasi, dan pengujian ada di README ini | [Pengujian](#pengujian) |
 

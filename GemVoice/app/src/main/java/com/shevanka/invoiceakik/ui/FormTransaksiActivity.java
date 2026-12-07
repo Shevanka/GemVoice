@@ -9,6 +9,7 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.ArrayAdapter;
 import android.widget.Filter;
+import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
@@ -102,8 +103,7 @@ public class FormTransaksiActivity extends AppCompatActivity {
         tombolSimpan = findViewById(R.id.tombolSimpan);
 
         TextView teksTanggal = findViewById(R.id.teksTanggalOtomatis);
-        teksTanggal.setText(getString(R.string.label_tanggal_otomatis,
-                TanggalUtil.tampil(TanggalUtil.sekarang())));
+        teksTanggal.setText(TanggalUtil.tampil(TanggalUtil.sekarang()));
 
         siapkanSaranPelanggan();
 
@@ -192,6 +192,7 @@ public class FormTransaksiActivity extends AppCompatActivity {
                 return;
             }
             baris.jasaTerpilih = jasa;
+            baris.gambarJasa.setImageResource(IkonJasa.untuk(jasa.getNamaJasa()));
             baris.layoutJasa.setError(null);
             baris.layoutHarga.setError(null);
             baris.inputHarga.setText(FormatRupiah.angka(jasa.getHargaDasar()));
@@ -209,6 +210,7 @@ public class FormTransaksiActivity extends AppCompatActivity {
             baris.jasaTerpilih = dataPulihan.jasa;
             if (dataPulihan.jasa != null) {
                 baris.inputJasa.setText(dataPulihan.jasa.getNamaJasa(), false);
+                baris.gambarJasa.setImageResource(IkonJasa.untuk(dataPulihan.jasa.getNamaJasa()));
             }
             if (!dataPulihan.hargaTeks.isEmpty()) {
                 baris.inputHarga.setText(dataPulihan.hargaTeks);
@@ -451,6 +453,7 @@ public class FormTransaksiActivity extends AppCompatActivity {
     private static final class BarisJasa {
         final View rootView;
         final TextView teksNomor;
+        final ImageView gambarJasa;
         final MaterialButton tombolHapus;
         final TextInputLayout layoutJasa;
         final MaterialAutoCompleteTextView inputJasa;
@@ -463,6 +466,7 @@ public class FormTransaksiActivity extends AppCompatActivity {
         BarisJasa(View rootView) {
             this.rootView = rootView;
             this.teksNomor = rootView.findViewById(R.id.teksNomorJasa);
+            this.gambarJasa = rootView.findViewById(R.id.gambarJasaItem);
             this.tombolHapus = rootView.findViewById(R.id.tombolHapusItem);
             this.layoutJasa = rootView.findViewById(R.id.layoutPilihJasa);
             this.inputJasa = rootView.findViewById(R.id.inputPilihJasa);

@@ -95,4 +95,15 @@ public class FormatDanNomorInvoiceTest {
         assertEquals("Sep", TanggalUtil.tampilBulanSingkat("2025-09"));
         assertEquals("Feb", TanggalUtil.tampilBulanSingkat("2026-02"));
     }
+
+    @Test
+    public void tanggal_singkat_untuk_baris_transaksi() {
+        assertEquals("7 Des, 14:25", TanggalUtil.tampilSingkat("2026-12-07 14:25:00"));
+        assertEquals("30 Nov, 09:05", TanggalUtil.tampilSingkat("2026-11-30 09:05:59"));
+    }
+
+    @Test(expected = IllegalArgumentException.class)
+    public void tanggal_singkat_menolak_teks_pendek() {
+        TanggalUtil.tampilSingkat("2026-12-07");
+    }
 }
