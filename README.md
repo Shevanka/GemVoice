@@ -4,6 +4,99 @@ Aplikasi Android native (100% Java + SQLite bawaan Android) untuk mencatat trans
 
 Proyek ini dibuat untuk pemakaian harian pemilik kios sekaligus sebagai projek UAS mata kuliah **Pemrograman Berorientasi Obyek (Java)** di D4 Teknik Informatika PENS.
 
+**Daftar isi:** [Analisis Kebutuhan dan Alur Bisnis](#analisis-kebutuhan-dan-alur-bisnis) · [Fitur](#fitur-utama-mvp-f1f6) · [Konsep OOP](#penerapan-konsep-oop) · [Design Pattern](#design-pattern) · [Class Diagram](#class-diagram) · [Relationship](#relationship-antar-class) · [Database](#skema-database-sqlite) · [Pengujian](#pengujian) · [Kesesuaian dengan Ketentuan UAS](#kesesuaian-dengan-ketentuan-uas)
+
+---
+
+## Analisis Kebutuhan dan Alur Bisnis
+
+### Latar Belakang Masalah
+
+Kios jasa batu akik (pembuatan cincin, patri, dan cuci batu) sebelumnya mencatat transaksi secara manual atau hanya mengandalkan ingatan. Akibatnya:
+
+1. Riwayat pelanggan mudah hilang, sehingga pelanggan lama harus ditanya ulang datanya.
+2. Pelanggan tidak selalu mendapat bukti transaksi tertulis.
+3. Total pendapatan harian dan bulanan sulit dihitung dengan cepat.
+4. Harga jasa berbeda-beda per pesanan (bahan, tingkat kesulitan, kecepatan), sehingga harga perlu dicatat per transaksi, bukan hanya harga daftar.
+
+### Pengguna dan Kebutuhan
+
+| Pengguna | Kebutuhan | Solusi di aplikasi |
+| --- | --- | --- |
+| Pemilik kios | Mencatat transaksi cepat di sela melayani pelanggan | Satu layar input, harga terisi otomatis dari daftar jasa, total dan tanggal otomatis |
+| Pemilik kios | Tidak terbiasa dengan istilah teknis | Bahasa Indonesia sehari-hari, tombol besar (min. 48–56dp), satu tombol utama per layar |
+| Pemilik kios | Mengetahui pendapatan dan pesanan yang belum diambil | Rekap harian/bulanan, grafik 6 bulan, daftar *Pesanan belum diambil* |
+| Pelanggan | Bukti transaksi yang jelas | Invoice bernomor dikirim ke WhatsApp, atau ditunjukkan layar penuh bila tidak punya WA |
+
+**Kebutuhan non-fungsional:** berjalan tanpa internet dan tanpa biaya API (SQLite lokal + tautan `wa.me`), data tidak hilang saat aplikasi ditutup, nomor invoice tidak pernah dobel, dan tetap terbaca di ukuran font HP 130–200%.
+
+### Alur Bisnis Utama
+
+Aplikasi memiliki **4 alur bisnis utama** dan 1 kelompok alur pendukung.
+
+#### A1. Mencatat transaksi dan membuat invoice
+
+1. Di **Beranda**, pemilik kios menekan **+ Transaksi Baru**.
+2. Mengetik nama pelanggan. Pelanggan lama (dimuat dengan `PelangganDao.semua()`) muncul sebagai saran yang tersaring saat mengetik, sehingga data tidak diketik ulang dan tidak dobel.
+3. Mengisi No. WA (opsional). Nomor `08xxx` dinormalisasi menjadi `628xxx` (`NomorWaUtil.normalisasi()`).
+4. Menambah satu atau lebih jasa dari daftar jasa aktif (`JasaDao.semuaAktif()`). Harga terisi dari harga dasar dan boleh diubah, catatan per item opsional.
+5. Memilih status pesanan dan mengisi uang muka (DP) bila ada.
+6. Menekan **Simpan & Buat Invoice**: objek `Transaksi` divalidasi (`isValid()`), total dihitung (`hitungTotal()`), lalu `TransaksiDao.simpanBaru()` menyimpan pelanggan baru (bila perlu), header transaksi, dan semua item dalam **satu database transaction**, sekaligus membuat nomor `INV-YYYYMMDD-XXX` (`NomorInvoiceUtil.berikutnya()`).
+7. Aplikasi membuka **Detail Invoice**.
+
+**Class yang terlibat:** `FormTransaksiActivity`, `Pelanggan`, `Jasa`, `Transaksi`, `DetailTransaksi`, `StatusPesanan`, `PelangganDao`, `JasaDao`, `TransaksiDao`, `NomorWaUtil`, `NomorInvoiceUtil`, `TanggalUtil`, `FormatRupiah`, `PemisahRibuanWatcher`.
+
+#### A2. Mengirim invoice ke pelanggan
+
+1. **Detail Invoice** memuat transaksi lengkap (`TransaksiDao.cariLengkap()`) dan pelanggannya, lalu membungkusnya menjadi objek `Invoice`.
+2. Aplikasi memilih **satu** strategi pengirim saat layar dibuka:
+   - pelanggan punya no. WA → `WhatsAppSender`: pesan disusun `InvoiceFormatter.buatPesan()`, tautan dibuat `NomorWaUtil.buatLinkWa()`, WhatsApp dibuka lewat `Intent`, lalu `status_kirim_wa` ditandai (`TransaksiDao.tandaiTerkirimWa()`);
+   - tidak punya no. WA → `LayarSender`: invoice ditampilkan layar penuh dengan huruf besar untuk ditunjukkan langsung.
+3. Invoice lama bisa dikirim ulang dari **Riwayat Pelanggan**.
+
+**Class yang terlibat:** `DetailInvoiceActivity`, `Invoice`, `PengirimInvoice`, `WhatsAppSender`, `LayarSender`, `InvoiceFormatter`, `ProfilKios`, `ProfilKiosStore`, `TransaksiDao`, `PelangganDao`, `RiwayatPelangganActivity`.
+
+#### A3. Mengelola pesanan dan pelunasan
+
+1. Jasa yang butuh waktu (misalnya buat cincin) disimpan dengan status **Dikerjakan**.
+2. **Beranda** menampilkan *Pesanan belum diambil* (`TransaksiDao.belumDiambil()`).
+3. Di **Detail Invoice**, status diubah menjadi **Selesai** lalu **Diambil** (`TransaksiDao.ubahStatusPesanan()`).
+4. Bila ada DP, sisa pembayaran dihitung otomatis (`Transaksi.getSisaPembayaran()`) dan bisa dilunasi dengan **Tandai Lunas** (`Transaksi.lunasi()`, `TransaksiDao.lunasi()`).
+
+**Class yang terlibat:** `BerandaFragment`, `DetailInvoiceActivity`, `Transaksi`, `StatusPesanan`, `TransaksiDao`, `BarisTransaksiBinder`.
+
+#### A4. Merekap dan mengekspor pendapatan
+
+1. Di **Pendapatan**, pemilik kios memilih **Hari Ini** atau **Bulan Ini** dan periodenya (`TanggalUtil.geserHari()` / `geserBulan()`).
+2. Daftar dan total transaksi diambil `TransaksiDao.padaHari()` / `padaBulan()`; grafik 6 bulan memakai `TransaksiDao.totalPerBulan()` dan digambar `GrafikPendapatanView`.
+3. Rekap bulanan dibungkus menjadi `RekapBulanan` lalu diekspor lewat kontrak `PenyeksporRekap` ke **CSV** (`CsvRekapExporter`) atau **PDF** (`PdfRekapExporter`).
+
+**Class yang terlibat:** `PendapatanFragment`, `TransaksiDao`, `RekapBulanan`, `PenyeksporRekap`, `CsvRekapExporter`, `PdfRekapExporter`, `GrafikPendapatanView`, `ProfilKiosStore`, `TanggalUtil`, `FormatRupiah`.
+
+#### Alur pendukung
+
+- **Kelola jasa:** tambah, ubah, sembunyikan (`JasaDao.sembunyikan()`), dan tampilkan lagi (`JasaDao.tampilkanLagi()`) di `KelolaJasaActivity`. Jasa tidak pernah dihapus agar invoice lama tetap utuh.
+- **Kelola pelanggan:** cari, ubah data, dan lihat riwayat di `PelangganFragment` dan `RiwayatPelangganActivity`.
+- **Profil kios:** nama dan alamat kios disimpan `ProfilKiosStore` dan dipakai di pesan WA serta ekspor.
+- **Cadangan database:** `DatabaseBackupService.backup()` dan `restore()` dengan validasi file SQLite.
+
+#### Diagram alur A1 dan A2
+
+```mermaid
+flowchart TD
+    A["Beranda: + Transaksi Baru"] --> B["Isi nama pelanggan<br/>(pilih saran pelanggan lama atau ketik baru)"]
+    B --> C["Tambah jasa: harga dasar terisi,<br/>boleh diubah, catatan opsional"]
+    C --> D{"Data valid?<br/>nama terisi, min. 1 jasa, harga > 0"}
+    D -- Tidak --> B
+    D -- Ya --> E["Simpan: nomor INV otomatis,<br/>transaksi + item dalam 1 database transaction"]
+    E --> F["Detail Invoice"]
+    F --> G{"Pelanggan punya no. WA?"}
+    G -- Ya --> H["Kirim ke WA<br/>(WhatsAppSender)"]
+    G -- Tidak --> I["Tunjukkan ke Pelanggan<br/>(LayarSender, layar penuh)"]
+    H --> J["Transaksi masuk rekap pendapatan"]
+    I --> J
+```
+
 ---
 
 ## Fitur Utama (MVP F1–F6)
@@ -85,10 +178,93 @@ tombolUtama.setOnClickListener(v -> pengirim.kirim(invoice));   // tanpa if lagi
 
 Menambah cara kirim lain di masa depan (misalnya `PdfSender`) cukup dengan membuat class baru yang meng-implement `PengirimInvoice`, tanpa mengubah `DetailInvoiceActivity` selain di `buatPengirimInvoice()`.
 
-### Class Diagram
+---
+
+## Design Pattern
+
+| Pattern | Lokasi | Masalah yang diselesaikan |
+| --- | --- | --- |
+| **Singleton** | `DatabaseHelper.getInstance()` | Seluruh layar dan service memakai **satu** koneksi SQLite yang sama, sehingga tidak terjadi koneksi ganda atau *database locked*. |
+| **Strategy** | `PengirimInvoice` → `WhatsAppSender`, `LayarSender`; `PenyeksporRekap` → `CsvRekapExporter`, `PdfRekapExporter` | Cara mengirim invoice dan format ekspor bisa diganti saat program berjalan tanpa mengubah kode pemanggil. |
+| **DAO (Data Access Object)** | `BaseDao<T>`, `PelangganDao`, `JasaDao`, `TransaksiDao` | Semua query SQL terkumpul di lapisan `database/`; class UI dan model tidak menulis SQL sendiri. |
+| **Template Method** | `BaseDao.simpan()`, `cariById()`, `semua()`, `hapus()` | Urutan operasi CRUD ditulis sekali di kelas induk; tiap DAO hanya mengisi langkah yang berbeda (`getNamaTabel()`, `dariCursor()`, `keContentValues()`). |
+
+### Singleton — `DatabaseHelper`
+
+```java
+private static DatabaseHelper instance;
+
+public static synchronized DatabaseHelper getInstance(Context context) {
+    if (instance == null) {
+        instance = new DatabaseHelper(context.getApplicationContext());
+    }
+    return instance;
+}
+
+private DatabaseHelper(Context context) {   // constructor private: tidak bisa di-new dari luar
+    super(context, NAMA_DB, null, VERSI_DB);
+}
+```
+
+`synchronized` mencegah dua thread membuat dua objek sekaligus, dan `getApplicationContext()` mencegah *memory leak* karena helper tidak menyimpan referensi ke Activity.
+
+### Strategy — `PengirimInvoice` dan `PenyeksporRekap`
+
+Strategi dipilih **satu kali**, lalu pemanggil hanya bergantung pada interface:
+
+```java
+// DetailInvoiceActivity: strategi pengiriman dipilih dari data pelanggan
+PengirimInvoice pengirim = invoice.bisaDikirimKeWa()
+        ? new WhatsAppSender(this, formatter, onTerkirim)
+        : new LayarSender(this, formatter);
+tombolUtama.setOnClickListener(v -> pengirim.kirim(invoice));
+
+// PendapatanFragment: strategi ekspor dipilih dari tombol yang ditekan
+penyekspor.ekspor(out, buatRekapBulanan());   // CsvRekapExporter atau PdfRekapExporter
+```
+
+Kode di atas diringkas dari `buatPengirimInvoice()` dan `jalankanEkspor()`. Menambah format baru (misalnya ekspor Excel) cukup dengan membuat class baru yang meng-implement `PenyeksporRekap`.
+
+### DAO + Template Method — `BaseDao<T>`
+
+```java
+public abstract class BaseDao<T extends Entitas> {
+    protected abstract String getNamaTabel();
+    protected abstract String getKolomId();
+    protected abstract T dariCursor(Cursor cursor);
+    protected abstract ContentValues keContentValues(T entitas);
+
+    // Template method: urutan langkah tetap, detailnya diisi kelas turunan
+    public long simpan(T entitas) {
+        if (!entitas.isValid()) {                                  // polymorphism (Entitas)
+            throw new IllegalArgumentException("Data belum lengkap");
+        }
+        SQLiteDatabase db = helper.getWritableDatabase();
+        ContentValues values = keContentValues(entitas);           // diisi PelangganDao / JasaDao / TransaksiDao
+        if (entitas.isBaru()) {
+            entitas.setId(db.insertOrThrow(getNamaTabel(), null, values));
+        } else {
+            db.update(getNamaTabel(), values, getKolomId() + " = ?", idSebagaiArg(entitas.getId()));
+        }
+        return entitas.getId();
+    }
+}
+```
+
+---
+
+## Class Diagram
+
+Class diagram dibagi dua agar tetap terbaca. Keduanya bersama-sama memuat **seluruh 39 tipe Java** (class, abstract class, interface, dan enum) di `app/src/main/java`.
+
+**Notasi:** `<|--` inheritance · `<|..` realisasi interface · `*--` composition · `o--` aggregation · `-->` association · `..>` dependency.
+
+### Diagram 1 — Model, Database, Service, dan Util
 
 ```mermaid
 classDiagram
+    direction TB
+
     class Entitas {
         <<abstract>>
         -long id
@@ -97,7 +273,6 @@ classDiagram
         +isBaru() boolean
         +isValid()* boolean
     }
-
     class StatusPesanan {
         <<enumeration>>
         DIKERJAKAN
@@ -106,31 +281,30 @@ classDiagram
         +getKode() String
         +getLabel() String
     }
-
     class Pelanggan {
         -String nama
         -String noWa
         -String createdAt
+        +setNoWa(String) void
         +punyaNoWa() boolean
         +isValid() boolean
     }
-
     class Jasa {
         -String namaJasa
         -long hargaDasar
         -boolean aktif
         +isValid() boolean
     }
-
     class DetailTransaksi {
         -long idTransaksi
         -long idJasa
         -String namaJasa
         -long harga
         -String catatan
+        +DetailTransaksi(Jasa)
+        +setHarga(long) void
         +isValid() boolean
     }
-
     class Transaksi {
         -String noInvoice
         -long idPelanggan
@@ -142,43 +316,73 @@ classDiagram
         -List~DetailTransaksi~ items
         +tambahItem(DetailTransaksi) void
         +hapusItem(int) DetailTransaksi
+        +getItems() List~DetailTransaksi~
         +hitungTotal() long
         +getSisaPembayaran() long
         +isLunas() boolean
         +lunasi() void
         +isValid() boolean
     }
-
     class Invoice {
         -Transaksi transaksi
         -Pelanggan pelanggan
         +bisaDikirimKeWa() boolean
+    }
+    class RekapBulanan {
+        -String namaKios
+        -String bulanDb
+        -List~Transaksi~ daftarTransaksi
+        +getTotalPendapatan() long
+        +getTotalBelumLunas() long
+        +buatNamaFile(String) String
+    }
+    class ProfilKios {
+        -String namaKios
+        -String alamatKios
+        +punyaAlamat() boolean
     }
 
     Entitas <|-- Pelanggan
     Entitas <|-- Jasa
     Entitas <|-- DetailTransaksi
     Entitas <|-- Transaksi
-    Transaksi --> StatusPesanan
-    Transaksi "1" *-- "1..*" DetailTransaksi
-    Invoice --> Transaksi
-    Invoice --> Pelanggan
+    Transaksi "1" *-- "1..*" DetailTransaksi : items
+    Transaksi --> "1" StatusPesanan : statusPesanan
+    Transaksi "0..*" --> "1" Pelanggan : idPelanggan
+    DetailTransaksi "0..*" --> "1" Jasa : idJasa
+    Invoice o-- "1" Transaksi
+    Invoice o-- "1" Pelanggan
+    RekapBulanan o-- "0..*" Transaksi : daftarTransaksi
 
+    class SQLiteOpenHelper {
+        <<Android SDK>>
+    }
+    class DatabaseHelper {
+        <<Singleton>>
+        -DatabaseHelper instance$
+        -DatabaseHelper(Context)
+        +getInstance(Context)$ DatabaseHelper
+        +onConfigure(SQLiteDatabase) void
+        +onCreate(SQLiteDatabase) void
+        +onUpgrade(SQLiteDatabase, int, int) void
+    }
     class BaseDao~T~ {
         <<abstract>>
         #DatabaseHelper helper
+        #getNamaTabel()* String
+        #getKolomId()* String
+        #dariCursor(Cursor)* T
+        #keContentValues(T)* ContentValues
         +simpan(T) long
         +cariById(long) T
         +semua() List~T~
         +hapus(long) boolean
     }
-
     class PelangganDao {
         +cari(String) List~Pelanggan~
         +cariSama(String, String) Pelanggan
         +semuaJumlahTransaksi() Map~Long, Long~
     }
-
     class JasaDao {
         +semuaAktif() List~Jasa~
         +semuaUrutAktif() List~Jasa~
@@ -186,22 +390,36 @@ classDiagram
         +sembunyikan(long) void
         +tampilkanLagi(long) void
     }
-
     class TransaksiDao {
         +simpanBaru(Transaksi, Pelanggan) Transaksi
         +cariLengkap(long) Transaksi
+        +terakhir(int) List~Transaksi~
         +belumDiambil() List~Transaksi~
         +padaHari(String) List~Transaksi~
         +padaBulan(String) List~Transaksi~
+        +milikPelanggan(long) List~Transaksi~
         +totalPerBulan(String, String) Map~String, Long~
         +ubahStatusPesanan(long, StatusPesanan) void
         +lunasi(long) void
         +tandaiTerkirimWa(long) void
     }
+    class ProfilKiosStore {
+        -SharedPreferences prefs
+        +muat() ProfilKios
+        +simpan(ProfilKios) void
+    }
 
+    SQLiteOpenHelper <|-- DatabaseHelper
     BaseDao <|-- PelangganDao
     BaseDao <|-- JasaDao
     BaseDao <|-- TransaksiDao
+    BaseDao o-- DatabaseHelper : helper
+    BaseDao ..> Entitas : T extends Entitas
+    PelangganDao ..> Pelanggan
+    JasaDao ..> Jasa
+    TransaksiDao ..> Transaksi
+    TransaksiDao ..> DetailTransaksi
+    ProfilKiosStore ..> ProfilKios
 
     class PengirimInvoice {
         <<interface>>
@@ -211,44 +429,210 @@ classDiagram
         +getKeteranganTombol() String
         +kirim(Invoice) void
     }
-
     class WhatsAppSender {
-        +getLabelTombol() String
-        +getWarnaLatarTombol() int
-        +getWarnaTeksTombol() int
-        +getKeteranganTombol() String
+        -Activity activity
+        -InvoiceFormatter formatter
+        -Runnable onBerhasilDibuka
         +kirim(Invoice) void
     }
-
     class LayarSender {
-        +getLabelTombol() String
-        +getWarnaLatarTombol() int
-        +getWarnaTeksTombol() int
-        +getKeteranganTombol() String
+        -Activity activity
+        -InvoiceFormatter formatter
         +kirim(Invoice) void
     }
-
-    PengirimInvoice <|.. WhatsAppSender
-    PengirimInvoice <|.. LayarSender
-
+    class InvoiceFormatter {
+        -String namaKios
+        -String alamatKios
+        +InvoiceFormatter(ProfilKios)
+        +buatPesan(Invoice) String
+    }
     class PenyeksporRekap {
         <<interface>>
         +getMimeType() String
         +getEkstensi() String
         +ekspor(OutputStream, RekapBulanan) void
     }
-
     class CsvRekapExporter {
         +ekspor(OutputStream, RekapBulanan) void
     }
-
     class PdfRekapExporter {
         +ekspor(OutputStream, RekapBulanan) void
     }
+    class DatabaseBackupService {
+        -DatabaseHelper helper
+        +backup(OutputStream) void
+        +restore(InputStream) void
+        +isHeaderSqliteValid(byte[])$ boolean
+    }
 
+    PengirimInvoice <|.. WhatsAppSender
+    PengirimInvoice <|.. LayarSender
+    PengirimInvoice ..> Invoice
+    WhatsAppSender --> InvoiceFormatter : formatter
+    LayarSender --> InvoiceFormatter : formatter
+    InvoiceFormatter ..> Invoice
+    InvoiceFormatter ..> ProfilKios
     PenyeksporRekap <|.. CsvRekapExporter
     PenyeksporRekap <|.. PdfRekapExporter
+    PenyeksporRekap ..> RekapBulanan
+    DatabaseBackupService --> DatabaseHelper : helper
+
+    class FormatRupiah {
+        <<utility>>
+        +rupiah(long)$ String
+        +parse(String)$ long
+        +formatInputRibuan(String)$ String
+        +ringkas(long)$ String
+    }
+    class NomorInvoiceUtil {
+        <<utility>>
+        +buat(String, int)$ String
+        +berikutnya(String, String)$ String
+    }
+    class NomorWaUtil {
+        <<utility>>
+        +normalisasi(String)$ String
+        +isValid(String)$ boolean
+        +buatLinkWa(String, String)$ String
+    }
+    class TanggalUtil {
+        <<utility>>
+        +sekarang()$ String
+        +tampil(String)$ String
+        +geserHari(String, int)$ String
+        +geserBulan(String, int)$ String
+        +daftarBulanMundur(String, int)$ List~String~
+    }
+
+    Pelanggan ..> NomorWaUtil
+    PelangganDao ..> NomorWaUtil
+    TransaksiDao ..> NomorInvoiceUtil
+    TransaksiDao ..> TanggalUtil
+    WhatsAppSender ..> NomorWaUtil
+    InvoiceFormatter ..> FormatRupiah
+    InvoiceFormatter ..> TanggalUtil
 ```
+
+### Diagram 2 — Lapisan UI dan Ketergantungannya
+
+Class dari Diagram 1 ditampilkan tanpa anggota (hanya nama) agar diagram tidak terlalu padat.
+
+```mermaid
+classDiagram
+    direction LR
+
+    class MainActivity {
+        -BottomNavigationView navigasiBawah
+        -tampilkanTab(int) void
+    }
+    class BerandaFragment {
+        -TransaksiDao transaksiDao
+        -tampilkanData() void
+    }
+    class PelangganFragment {
+        -PelangganDao pelangganDao
+        -PelangganAdapter adapter
+    }
+    class PendapatanFragment {
+        -TransaksiDao transaksiDao
+        -jalankanEkspor(Uri, PenyeksporRekap) void
+        -buatRekapBulanan() RekapBulanan
+    }
+    class FormTransaksiActivity {
+        -siapkanSaranPelanggan() void
+        -perbaruiTotal() void
+        -simpanTransaksi() void
+    }
+    class DetailInvoiceActivity {
+        -Invoice invoice
+        -buatPengirimInvoice() PengirimInvoice
+        +buka(Context, long)$ void
+    }
+    class RiwayatPelangganActivity {
+        +buka(Context, long)$ void
+    }
+    class KelolaJasaActivity {
+        -JasaDao jasaDao
+    }
+    class PelangganAdapter {
+        <<RecyclerView.Adapter>>
+    }
+    class BarisTransaksiBinder {
+        <<utility>>
+    }
+    class GrafikPendapatanView {
+        <<custom View>>
+        +setData(List~Batang~) void
+    }
+    class PemisahRibuanWatcher {
+        <<TextWatcher>>
+    }
+
+    MainActivity *-- BerandaFragment
+    MainActivity *-- PelangganFragment
+    MainActivity *-- PendapatanFragment
+    PelangganFragment *-- PelangganAdapter
+
+    BerandaFragment ..> TransaksiDao
+    BerandaFragment ..> BarisTransaksiBinder
+    BerandaFragment ..> FormTransaksiActivity : buka
+    BerandaFragment ..> KelolaJasaActivity : buka
+    BerandaFragment ..> DetailInvoiceActivity : buka
+
+    PelangganFragment ..> PelangganDao
+    PelangganFragment ..> RiwayatPelangganActivity : buka
+    PelangganAdapter ..> Pelanggan
+
+    PendapatanFragment ..> TransaksiDao
+    PendapatanFragment ..> ProfilKiosStore
+    PendapatanFragment --> GrafikPendapatanView
+    PendapatanFragment ..> PenyeksporRekap
+    PendapatanFragment ..> CsvRekapExporter
+    PendapatanFragment ..> PdfRekapExporter
+    PendapatanFragment ..> RekapBulanan
+    PendapatanFragment ..> DetailInvoiceActivity : buka
+
+    FormTransaksiActivity ..> PelangganDao
+    FormTransaksiActivity ..> JasaDao
+    FormTransaksiActivity ..> TransaksiDao
+    FormTransaksiActivity ..> PemisahRibuanWatcher
+    FormTransaksiActivity ..> DetailInvoiceActivity : buka
+
+    DetailInvoiceActivity ..> TransaksiDao
+    DetailInvoiceActivity ..> PelangganDao
+    DetailInvoiceActivity ..> ProfilKiosStore
+    DetailInvoiceActivity ..> InvoiceFormatter
+    DetailInvoiceActivity ..> PengirimInvoice
+    DetailInvoiceActivity ..> WhatsAppSender
+    DetailInvoiceActivity ..> LayarSender
+
+    RiwayatPelangganActivity ..> PelangganDao
+    RiwayatPelangganActivity ..> TransaksiDao
+    RiwayatPelangganActivity ..> DetailInvoiceActivity : buka
+
+    KelolaJasaActivity ..> JasaDao
+    KelolaJasaActivity ..> ProfilKiosStore
+    KelolaJasaActivity ..> DatabaseBackupService
+    KelolaJasaActivity ..> PemisahRibuanWatcher
+
+    BarisTransaksiBinder ..> Transaksi
+    GrafikPendapatanView ..> FormatRupiah
+    PemisahRibuanWatcher ..> FormatRupiah
+```
+
+---
+
+## Relationship antar Class
+
+| Jenis | Contoh | Bukti di kode |
+| --- | --- | --- |
+| **Inheritance** | `Pelanggan`, `Jasa`, `Transaksi`, `DetailTransaksi` → `Entitas`; `PelangganDao`, `JasaDao`, `TransaksiDao` → `BaseDao<T>`; `DatabaseHelper` → `SQLiteOpenHelper` | `extends` |
+| **Realisasi interface** | `WhatsAppSender`, `LayarSender` → `PengirimInvoice`; `CsvRekapExporter`, `PdfRekapExporter` → `PenyeksporRekap` | `implements` |
+| **Composition** | `Transaksi` *memiliki* `DetailTransaksi` | Item dibuat dan dihapus lewat `Transaksi.tambahItem()` / `hapusItem()`, hanya bisa dibaca dari luar lewat `Collections.unmodifiableList(...)`, dan ikut terhapus dari database (`ON DELETE CASCADE`). Item tidak punya arti tanpa transaksinya. |
+| **Aggregation** | `Invoice` → `Transaksi` + `Pelanggan`; `RekapBulanan` → daftar `Transaksi`; `BaseDao` → `DatabaseHelper` | Objek yang dirangkum sudah ada lebih dulu dan tetap hidup walaupun objek perangkumnya dibuang. |
+| **Association** | `Transaksi` → `Pelanggan` (`idPelanggan`), `DetailTransaksi` → `Jasa` (`idJasa`), `Transaksi` → `StatusPesanan`, `WhatsAppSender`/`LayarSender` → `InvoiceFormatter` | Disimpan sebagai atribut (referensi atau foreign key), dipakai sepanjang umur objek. |
+| **Dependency** | `DetailInvoiceActivity` → `TransaksiDao`, `PengirimInvoice`; `InvoiceFormatter` → `FormatRupiah`, `TanggalUtil`; `TransaksiDao` → `NomorInvoiceUtil` | Dipakai sebagai parameter, variabel lokal, atau pemanggilan method statis, tanpa disimpan sebagai bagian dari objek. |
+| **Collection** | `List<DetailTransaksi>`, `List<Transaksi>`, `List<Pelanggan>`, `List<Jasa>`, `Map<String, Long>` (total per bulan), `Map<Long, Long>` (jumlah transaksi per pelanggan) | Dikelola oleh model (`Transaksi`, `RekapBulanan`) dan dikembalikan oleh DAO. |
 
 ---
 
@@ -365,6 +749,66 @@ GemVoice/app/build/outputs/apk/debug/app-debug.apk
 
 ---
 
+## Pengujian
+
+Pengujian dilakukan dalam dua lapis: **unit test otomatis** untuk logika bisnis yang tidak bergantung pada Android, dan **uji fungsional manual** di emulator/HP untuk setiap alur bisnis.
+
+### 1. Unit Test (JUnit 4)
+
+Total **40 unit test** di `GemVoice/app/src/test/java/`. Jalankan dari folder `GemVoice/`:
+
+```bat
+gradlew.bat testDebugUnitTest
+```
+
+Laporan HTML tersedia di `GemVoice/app/build/reports/tests/testDebugUnitTest/index.html`.
+
+| Class test | Jumlah | Yang diuji |
+| --- | --- | --- |
+| `model/TransaksiTest` | 19 | Total dihitung dari semua item; hapus dan urungkan item; transaksi tanpa item tidak valid; harga `0` ditolak; daftar item tidak bisa diubah dari luar (encapsulation); `isValid()` dipanggil lewat tipe induk `Entitas` (polymorphism); validasi nama pelanggan dan jasa; normalisasi no. WA lewat setter; `Invoice.bisaDikirimKeWa()`; status pesanan default dan parsing kode; uang muka negatif ditolak, sisa pembayaran, pelunasan, dan DP melebihi total |
+| `service/InvoiceFormatterTest` | 6 | Pesan WA sama persis dengan contoh di PRD; alamat kios ditambahkan bila diisi; rincian DP dan sisa; status lunas; `ProfilKios` merapikan spasi dan menolak nama kosong |
+| `service/RekapDanBackupTest` | 2 | Ekspor CSV lewat `PenyeksporRekap` (BOM, header, *escape* koma, ringkasan); validasi header file SQLite saat restore |
+| `util/FormatDanNomorInvoiceTest` | 9 | Format rupiah dan input ribuan; nomor invoice pertama dan berikutnya (`INV-YYYYMMDD-XXX`); tanggal berbahasa Indonesia; geser periode hari/bulan; tanggal tidak valid ditolak; format ringkas grafik (`250rb`, `1,5jt`); daftar 6 bulan lintas tahun |
+| `util/NomorWaUtilTest` | 4 | `08xxx` menjadi `628xxx`; spasi, strip, dan `+` dibuang; nomor salah ditolak; tautan `wa.me` memakai `%20` untuk spasi |
+
+Contoh pengujian polymorphism lewat tipe induk:
+
+```java
+@Test
+public void polymorphism_isValid_lewat_tipe_induk() {
+    Entitas[] semua = {                 // tipe deklarasi: Entitas
+            new Pelanggan("Budi", null),
+            new Jasa("Cuci", 20_000),
+            new Transaksi()
+    };
+    assertTrue(semua[0].isValid());     // dynamic dispatch ke Pelanggan.isValid()
+    assertTrue(semua[1].isValid());     // dynamic dispatch ke Jasa.isValid()
+    assertFalse(semua[2].isValid());    // Transaksi.isValid(): tanpa item → tidak valid
+}
+```
+
+### 2. Uji Fungsional (Black-box)
+
+Dijalankan manual di Android Emulator dan HP dengan **data contoh**. Isi kolom **Hasil** setelah pengujian.
+
+| No | Alur | Skenario | Langkah | Hasil yang diharapkan | Hasil |
+| --- | --- | --- | --- | --- | --- |
+| 1 | A1 | Transaksi 3 jasa, pelanggan baru | Isi nama, no. WA `081234567890`, tambah Buat cincin, Cuci, Patri, ubah harga Patri jadi `25.000`, simpan | Total `Rp295.000`, tanggal otomatis, nomor `INV-YYYYMMDD-001`, pelanggan baru muncul di menu Pelanggan | |
+| 2 | A1 | Validasi form | Simpan dengan nama kosong; lalu simpan tanpa jasa; lalu harga `0` | Muncul pesan kesalahan di kolom terkait, data tidak tersimpan | |
+| 3 | A1 | Pelanggan lama | Ketik huruf awal nama pelanggan yang sudah ada, pilih saran | Nama dan no. WA terisi, tidak ada pelanggan dobel | |
+| 4 | A1 | Simpan ganda | Tekan **Simpan & Buat Invoice** dua kali dengan cepat | Hanya satu invoice tersimpan; tombol Back dari Detail Invoice tidak kembali ke form | |
+| 5 | A2 | Kirim ke WA | Buka invoice pelanggan yang punya no. WA, tekan **Kirim ke WA** | WhatsApp terbuka di chat `6281234567890` dengan pesan invoice lengkap; `status_kirim_wa` tersimpan sebagai terkirim | |
+| 6 | A2 | Tanpa no. WA | Buat transaksi tanpa no. WA, buka Detail Invoice | Tombol utama **Tunjukkan ke Pelanggan**; ditekan → invoice layar penuh huruf besar, ketuk untuk menutup | |
+| 7 | A3 | Status dan DP | Transaksi `Rp295.000` dengan DP `Rp100.000`, status Dikerjakan; ubah ke Selesai, lalu **Tandai Lunas**, lalu Diambil | Sisa `Rp195.000` → lunas; transaksi hilang dari *Pesanan belum diambil* setelah Diambil | |
+| 8 | A4 | Rekap harian/bulanan | Buat 3 transaksi hari ini, buka Pendapatan | Total **Hari Ini** dan **Bulan Ini** sama dengan hitungan manual | |
+| 9 | A4 | Ekspor | Tekan **Ekspor CSV** dan **Ekspor PDF** | File tersimpan, CSV terbuka rapi di Excel, PDF berisi rekap bulan terpilih | |
+| 10 | Pendukung | Sembunyikan jasa | Sembunyikan "Cuci", lalu tambah jasa bernama "cuci" | "Cuci" hilang dari pilihan form tapi tetap tampil di invoice lama; ditambah lagi → tampil kembali tanpa error | |
+| 11 | Pendukung | Persistensi | Tutup paksa aplikasi lalu buka lagi | Semua data masih ada | |
+| 12 | Pendukung | Backup dan restore | **Cadangkan**, tambah 1 transaksi, lalu **Pulihkan** file cadangan | Data kembali ke kondisi saat dicadangkan; file bukan database ditolak | |
+| 13 | Non-fungsional | Aksesibilitas | Ubah ukuran font HP ke 130% dan 200% | Tidak ada teks terpotong; semua tombol tetap bisa ditekan | |
+
+---
+
 ## Screenshot (Data Contoh)
 
 Simpan tangkapan layar aplikasi dari Emulator / HP (menggunakan **data contoh**, bukan data pelanggan asli) di folder [`docs/screenshots/`](docs/screenshots/README.md), lalu tampilkan di bagian ini sebelum demo UAS:
@@ -375,6 +819,27 @@ Simpan tangkapan layar aplikasi dari Emulator / HP (menggunakan **data contoh**,
 - `pelanggan.png` — Daftar Pelanggan & Riwayat Transaksi (*data contoh*)
 - `pendapatan.png` — Rekap Pendapatan Harian / Bulanan (*data contoh*)
 - `kelola_jasa.png` — Layar Atur Jasa (*data contoh*)
+
+---
+
+## Kesesuaian dengan Ketentuan UAS
+
+| No | Persyaratan | Pemenuhan di GemVoice | Lihat |
+| --- | --- | --- | --- |
+| 1 | Domain aplikasi | Kebutuhan nyata: pencatatan transaksi dan invoice kios jasa batu akik | [Analisis Kebutuhan](#analisis-kebutuhan-dan-alur-bisnis) |
+| 2 | Minimal 10 class | **39 tipe Java** (36 class termasuk 2 abstract class, 2 interface, 1 enum) di 5 package: `model` 9, `database` 6, `service` 8, `ui` 12, `util` 4. Setiap tipe terlibat dalam minimal satu alur bisnis | [Class Diagram](#class-diagram) |
+| 3 | Minimal 3 alur bisnis | 4 alur utama: A1 transaksi & invoice, A2 kirim invoice, A3 status pesanan & pelunasan, A4 rekap & ekspor | [Alur Bisnis](#alur-bisnis-utama) |
+| 4 | Encapsulation | Semua atribut model `private`; setter memvalidasi (`setHarga`, `setNoWa`, `setUangMuka`); daftar item hanya bisa dibaca (`unmodifiableList`) | [Konsep OOP](#penerapan-konsep-oop) |
+| 5 | Minimal 1 hierarki inheritance | 3 hierarki: `Entitas` → 4 model, `BaseDao<T>` → 3 DAO, `SQLiteOpenHelper` → `DatabaseHelper` | [Relationship](#relationship-antar-class) |
+| 6 | Minimal 1 abstract class | `Entitas`, `BaseDao<T>` | [Design Pattern](#design-pattern) |
+| 7 | Minimal 2 interface | `PengirimInvoice`, `PenyeksporRekap` | [Design Pattern](#design-pattern) |
+| 8 | Polymorphism (dynamic dispatch) | `pengirim.kirim(invoice)`, `penyekspor.ekspor(out, rekap)`, `entitas.isValid()` dipanggil lewat tipe induk; diuji di `TransaksiTest` | [Contoh Polymorphism](#contoh-polymorphism-di-detailinvoiceactivity) |
+| 9 | Relationship | Dependency, association, aggregation, dan composition, lengkap dengan contoh | [Relationship](#relationship-antar-class) |
+| 10 | Array / Collection | `List<DetailTransaksi>`, `List<Transaksi>`, `Map<String, Long>`, `Map<Long, Long>` | [Relationship](#relationship-antar-class) |
+| 11 | Design Pattern | Singleton, Strategy, DAO, Template Method | [Design Pattern](#design-pattern) |
+| 12 | UML Class Diagram lengkap | 2 diagram yang bersama-sama memuat seluruh 39 tipe Java beserta atribut, method, dan relasinya | [Class Diagram](#class-diagram) |
+| 13 | Dapat dikompilasi dan dijalankan | `gradlew.bat testDebugUnitTest assembleDebug` → `BUILD SUCCESSFUL`; APK dapat di-install dan dijalankan di emulator maupun HP Android | [Build](#2-build-apk--jalankan-unit-test) |
+| 14 | Dokumentasi | Deskripsi sistem, analisis, desain (UML, ERD, pattern), implementasi, dan pengujian ada di README ini | [Pengujian](#pengujian) |
 
 ---
 
