@@ -1,13 +1,37 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Versi satu warna untuk ikon bertema (Android 13+). Warna diatur sistem. -->
 <vector xmlns:android="http://schemas.android.com/apk/res/android"
     android:width="108dp"
     android:height="108dp"
     android:viewportWidth="108"
     android:viewportHeight="108">
-
-    <!-- Versi monokrom untuk Android 13+ themed icons -->
-    <path
-        android:fillColor="#000000"
-        android:fillType="evenOdd"
-        android:pathData="M38,31h32c2.21,0 4,1.79 4,4v38c0,2.21 -1.79,4 -4,4H38c-2.21,0 -4,-1.79 -4,-4V35c0,-2.21 1.79,-4 4,-4zM47,37L61,37L66,44L54,56L42,44ZM41,62h26c1.1,0 2,0.9 2,2s-0.9,2 -2,2H41c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2zM41,69h17c1.1,0 2,0.9 2,2s-0.9,2 -2,2H41c-1.1,0 -2,-0.9 -2,-2s0.9,-2 2,-2z" />
+    <group
+        android:scaleX="0.5310"
+        android:scaleY="0.5310"
+        android:translateX="10.195"
+        android:translateY="11.522">
+        <path
+            android:pathData="M96,39H124V99L117,95L110,99L103,95L96,99V39Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5.0"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M104,53H116M104,64H116"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5.0"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M109,100C109,120 95,135 75,135C55,135 41,120 41,100C41,80 55,66 75,66C95,66 109,80 109,100Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5.0" />
+        <path
+            android:pathData="M99,100C99,114 89,125 75,125C61,125 51,114 51,100C51,86 61,76 75,76C89,76 99,86 99,100Z"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5.0" />
+        <path
+            android:pathData="M75,89C90.464,89 103,74.6731 103,57C103,39.3269 90.464,25 75,25C59.536,25 47,39.3269 47,57C47,74.6731 59.536,89 75,89Z"
+            android:fillColor="#FFFFFFFF"
+            android:strokeColor="#FFFFFFFF"
+            android:strokeWidth="5.0" />
+    </group>
 </vector>

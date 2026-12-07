@@ -125,6 +125,19 @@ Navigasi bawah (`BottomNavigationView` dengan label selalu tampil) terdiri dari 
 5. **Pendapatan** — Rekap harian/bulanan dengan pemilih periode, grafik batang 6 bulan terakhir, tombol **Ekspor CSV** & **Ekspor PDF**, ringkasan sisa pembayaran belum lunas, dan daftar transaksi.
 6. **Atur Jasa** — Manajemen daftar jasa awal (*Buat cincin*, *Patri*, *Cuci*, *Patri + cuci*), jasa tambahan, **Profil Kios** (ubah nama & alamat kios langsung di HP), serta **Cadangan Database** (*Backup & Restore* `.db`).
 
+### Desain Tampilan
+
+Desain UI/UX dibuat di Figma (*GemVoice UI/UX*) dengan nuansa krem hangat dan aksen coklat tanah, dipadukan dengan hijau giok dari PRD.
+
+| Peran | Warna | Dipakai untuk |
+| --- | --- | --- |
+| Hijau giok | `#2F5D50` | Tombol utama, nilai pendapatan, item aktif di navigasi |
+| Latar krem | `#FBF6EE` / `#F3E7D3` | Latar layar, header, chip status |
+| Coklat tanah | `#B98668` / `#6B4A3A` | Tombol outline, status pesanan terpilih, judul bagian |
+| Hijau WA | `#15803D` | Khusus tombol **Kirim ke WA** |
+
+Logo aplikasi berupa **cincin batu akik hijau giok dengan struk invoice**, tersedia sebagai ikon adaptif (termasuk ikon bertema Android 13+) dan ikon PNG untuk Android 7.x. Tema `DayNight` tetap mengikuti pengaturan HP; mode gelap memakai versi hangat dari palet yang sama.
+
 ---
 
 ## Penerapan Konsep OOP
