@@ -46,6 +46,7 @@ public class RiwayatPelangganActivity extends AppCompatActivity {
 
     private View rootView;
     private TextView teksNamaPelanggan;
+    private TextView teksInisial;
     private TextView teksNoWaPelanggan;
     private TextView teksRingkasanPelanggan;
     private TextView teksKosongRiwayat;
@@ -71,6 +72,7 @@ public class RiwayatPelangganActivity extends AppCompatActivity {
 
         rootView = findViewById(R.id.rootRiwayatPelanggan);
         teksNamaPelanggan = findViewById(R.id.teksNamaPelanggan);
+        teksInisial = findViewById(R.id.teksInisialRiwayat);
         teksNoWaPelanggan = findViewById(R.id.teksNoWaPelanggan);
         teksRingkasanPelanggan = findViewById(R.id.teksRingkasanPelanggan);
         teksKosongRiwayat = findViewById(R.id.teksKosongRiwayat);
@@ -102,6 +104,7 @@ public class RiwayatPelangganActivity extends AppCompatActivity {
         }
 
         teksNamaPelanggan.setText(pelanggan.getNama());
+        teksInisial.setText(PelangganAdapter.inisial(pelanggan.getNama()));
         teksNoWaPelanggan.setText(pelanggan.punyaNoWa()
                 ? pelanggan.getNoWa()
                 : getString(R.string.belum_ada_wa));
@@ -126,12 +129,7 @@ public class RiwayatPelangganActivity extends AppCompatActivity {
         LayoutInflater inflater = getLayoutInflater();
         for (Transaksi t : daftar) {
             View baris = inflater.inflate(R.layout.item_transaksi, daftarRiwayatTransaksi, false);
-            ((TextView) baris.findViewById(R.id.teksNama)).setText(t.getNoInvoice());
-            ((TextView) baris.findViewById(R.id.teksKeterangan)).setText(
-                    TanggalUtil.tampil(t.getTanggal()));
-            BarisTransaksiBinder.ikatStatus(baris.findViewById(R.id.teksStatusBaris), t);
-            ((TextView) baris.findViewById(R.id.teksTotal)).setText(
-                    FormatRupiah.rupiah(t.getTotal()));
+            BarisTransaksiBinder.ikat(baris, t, t.getNoInvoice());
             baris.setOnClickListener(v -> DetailInvoiceActivity.buka(this, t.getId()));
             daftarRiwayatTransaksi.addView(baris);
         }

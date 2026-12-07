@@ -17,9 +17,18 @@ import java.util.Map;
 
 public class TransaksiDao extends BaseDao<Transaksi> {
 
-    /** Header transaksi + nama pelanggan, dipakai semua query daftar. */
+    /**
+     * Header transaksi + nama pelanggan + ringkasan jasa (nama jasa pertama dan jumlah item),
+     * dipakai semua query daftar agar baris bisa menampilkan ikon jasa tanpa memuat semua item.
+     */
     private static final String SELECT_DENGAN_NAMA =
-            "SELECT t.*, p.nama AS nama_pelanggan FROM " + DatabaseHelper.TABEL_TRANSAKSI + " t "
+            "SELECT t.*, p.nama AS nama_pelanggan, "
+                    + "(SELECT j.nama_jasa FROM " + DatabaseHelper.TABEL_DETAIL + " d "
+                    + "JOIN " + DatabaseHelper.TABEL_JASA + " j ON j.id_jasa = d.id_jasa "
+                    + "WHERE d.id_transaksi = t.id_transaksi ORDER BY d.id_detail LIMIT 1) AS jasa_utama, "
+                    + "(SELECT COUNT(*) FROM " + DatabaseHelper.TABEL_DETAIL + " d "
+                    + "WHERE d.id_transaksi = t.id_transaksi) AS jumlah_jasa "
+                    + "FROM " + DatabaseHelper.TABEL_TRANSAKSI + " t "
                     + "JOIN " + DatabaseHelper.TABEL_PELANGGAN + " p ON p.id_pelanggan = t.id_pelanggan ";
 
     private final PelangganDao pelangganDao;
@@ -58,6 +67,14 @@ public class TransaksiDao extends BaseDao<Transaksi> {
         int kolomNama = cursor.getColumnIndex("nama_pelanggan");
         if (kolomNama >= 0) {
             t.setNamaPelanggan(cursor.getString(kolomNama));
+        }
+        int kolomJasa = cursor.getColumnIndex("jasa_utama");
+        if (kolomJasa >= 0) {
+            t.setNamaJasaUtama(cursor.getString(kolomJasa));
+        }
+        int kolomJumlah = cursor.getColumnIndex("jumlah_jasa");
+        if (kolomJumlah >= 0) {
+            t.setJumlahJasa(cursor.getInt(kolomJumlah));
         }
         return t;
     }

@@ -19,6 +19,13 @@
     <color name="coklat">#B98668</color>
     <color name="coklat_tua">#6B4A3A</color>
 
+    <!-- Ikon jasa (cincin, patri, cuci): garis dan isian coklat -->
+    <color name="ikon_garis">#8A5A44</color>
+    <color name="ikon_isi">#B98668</color>
+
+    <!-- Latar splash tetap terang di mode gelap, sama dengan ikon aplikasi -->
+    <color name="splash_latar">#F3E7D3</color>
+
     <!-- Khusus tombol Kirim ke WA. Teks putih di atasnya sekitar 5:1. -->
     <color name="wa_hijau">#15803D</color>
     <color name="putih">#FFFFFF</color>

@@ -24,8 +24,42 @@
         <item name="colorOutlineVariant">@color/netral_garis</item>
         <item name="android:statusBarColor">@color/netral_latar</item>
         <item name="android:windowLightStatusBar">@bool/status_bar_terang</item>
+        <!-- Font Plus Jakarta Sans untuk seluruh aplikasi (desain Figma) -->
+        <item name="android:fontFamily">@font/plus_jakarta_sans</item>
+        <item name="fontFamily">@font/plus_jakarta_sans</item>
+        <item name="textAppearanceDisplayLarge">@style/TextAppearance.GemVoice.DisplayLarge</item>
+        <item name="textAppearanceDisplayMedium">@style/TextAppearance.GemVoice.DisplayMedium</item>
+        <item name="textAppearanceDisplaySmall">@style/TextAppearance.GemVoice.DisplaySmall</item>
+        <item name="textAppearanceHeadlineLarge">@style/TextAppearance.GemVoice.HeadlineLarge</item>
+        <item name="textAppearanceHeadlineMedium">@style/TextAppearance.GemVoice.HeadlineMedium</item>
+        <item name="textAppearanceHeadlineSmall">@style/TextAppearance.GemVoice.HeadlineSmall</item>
+        <item name="textAppearanceTitleLarge">@style/TextAppearance.GemVoice.TitleLarge</item>
+        <item name="textAppearanceTitleMedium">@style/TextAppearance.GemVoice.TitleMedium</item>
+        <item name="textAppearanceTitleSmall">@style/TextAppearance.GemVoice.TitleSmall</item>
+        <item name="textAppearanceBodyLarge">@style/TextAppearance.GemVoice.BodyLarge</item>
+        <item name="textAppearanceBodyMedium">@style/TextAppearance.GemVoice.BodyMedium</item>
+        <item name="textAppearanceBodySmall">@style/TextAppearance.GemVoice.BodySmall</item>
+        <item name="textAppearanceLabelLarge">@style/TextAppearance.GemVoice.LabelLarge</item>
+        <item name="textAppearanceLabelMedium">@style/TextAppearance.GemVoice.LabelMedium</item>
+        <item name="textAppearanceLabelSmall">@style/TextAppearance.GemVoice.LabelSmall</item>
         <!-- Kolom isian dan menu dropdown bersudut membulat (12dp), sesuai desain -->
         <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.InvoiceAkik.Kolom</item>
+    </style>
+
+    <!-- Layar utama (navigasi bawah): status bar krem menyatu dengan header Beranda/Pelanggan/Pendapatan -->
+    <style name="Theme.InvoiceAkik.Utama">
+        <item name="android:statusBarColor">@color/krem</item>
+    </style>
+
+    <!-- Tema sesaat saat aplikasi dibuka (Android 7-11). MainActivity mengganti ke Theme.InvoiceAkik.Utama. -->
+    <style name="Theme.InvoiceAkik.Splash">
+        <item name="android:windowBackground">@drawable/latar_splash</item>
+        <item name="android:statusBarColor">@color/splash_latar</item>
+    </style>
+
+    <!-- Indikator item aktif di navigasi bawah: pil hijau muda -->
+    <style name="Widget.InvoiceAkik.IndikatorNavigasi" parent="Widget.Material3.BottomNavigationView.ActiveIndicator">
+        <item name="android:color">@color/giok_muda</item>
     </style>
 
     <style name="ShapeAppearance.InvoiceAkik.Kolom" parent="">
@@ -52,6 +86,41 @@
     <style name="Widget.InvoiceAkik.Button.Teks" parent="Widget.Material3.Button.TextButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:textSize">16sp</item>
+    </style>
+
+    <!-- Toolbar layar detail: judul di tengah, coklat tua (desain Figma). -->
+    <style name="Widget.InvoiceAkik.Toolbar" parent="Widget.Material3.Toolbar">
+        <item name="titleCentered">true</item>
+        <item name="titleTextAppearance">?attr/textAppearanceTitleLarge</item>
+        <item name="titleTextColor">@color/coklat_tua</item>
+        <item name="navigationIconTint">@color/coklat_tua</item>
+    </style>
+
+    <!-- Kolom isian: latar putih di atas latar krem, sudut 12dp (desain Figma). -->
+    <style name="Widget.InvoiceAkik.Kolom" parent="Widget.Material3.TextInputLayout.OutlinedBox">
+        <item name="boxBackgroundColor">@color/netral_permukaan</item>
+    </style>
+
+    <style name="Widget.InvoiceAkik.Kolom.Dropdown" parent="Widget.Material3.TextInputLayout.OutlinedBox.ExposedDropdownMenu">
+        <item name="boxBackgroundColor">@color/netral_permukaan</item>
+    </style>
+
+    <!-- Tombol segmen Hari Ini / Bulan Ini di header Pendapatan (desain Figma). -->
+    <style name="Widget.InvoiceAkik.Button.Segmen" parent="Widget.Material3.Button">
+        <item name="android:minHeight">48dp</item>
+        <item name="android:textSize">16sp</item>
+        <item name="backgroundTint">@color/segmen_latar</item>
+        <item name="android:textColor">@color/segmen_teks</item>
+        <item name="cornerRadius">24dp</item>
+        <item name="android:checkable">true</item>
+        <item name="elevation">0dp</item>
+    </style>
+
+    <!-- Tombol bulat putih untuk geser periode (sebelumnya / berikutnya). -->
+    <style name="Widget.InvoiceAkik.Button.Bulat" parent="Widget.Material3.Button.IconButton.Filled">
+        <item name="backgroundTint">@color/netral_permukaan</item>
+        <item name="iconTint">@color/coklat_tua</item>
+        <item name="iconSize">22dp</item>
     </style>
 
     <!-- Tombol pilihan status pesanan (3 kolom): tetap 16sp dan bisa membungkus di font 200%. -->

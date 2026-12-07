@@ -1,57 +1,131 @@
 <?xml version="1.0" encoding="utf-8"?>
-<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+<!-- Layar 1 Beranda (desain Figma "02 Beranda"): header krem berisi logo + tombol teks Atur Jasa
+     dan ilustrasi kios, kartu ringkasan hari ini yang menumpuk di atas header, satu tombol utama,
+     pesanan belum diambil, dan transaksi terakhir. -->
+<androidx.core.widget.NestedScrollView xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
-    android:orientation="vertical">
+    android:fillViewport="true">
 
-    <!-- Menu Kelola Jasa berupa tombol teks "Atur Jasa", bukan ikon gerigi (PRD bagian 6). -->
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
+    <LinearLayout
         android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:title="@string/judul_beranda">
+        android:layout_height="wrap_content"
+        android:orientation="vertical"
+        android:paddingBottom="24dp">
 
-        <com.google.android.material.button.MaterialButton
-            android:id="@+id/tombolAturJasa"
-            style="@style/Widget.InvoiceAkik.Button.Teks"
-            android:layout_width="wrap_content"
+        <LinearLayout
+            android:id="@+id/headerBeranda"
+            android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:layout_gravity="end"
-            android:layout_marginEnd="8dp"
-            android:text="@string/tombol_atur_jasa" />
-    </com.google.android.material.appbar.MaterialToolbar>
+            android:background="@drawable/latar_header"
+            android:gravity="center_horizontal"
+            android:orientation="vertical"
+            android:paddingBottom="60dp">
 
-    <androidx.core.widget.NestedScrollView
-        android:layout_width="match_parent"
-        android:layout_height="0dp"
-        android:layout_weight="1">
+            <!-- Menu Kelola Jasa berupa tombol teks "Atur Jasa", bukan ikon gerigi (PRD bagian 6). -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:gravity="center_vertical"
+                android:minHeight="56dp"
+                android:orientation="horizontal"
+                android:paddingStart="16dp"
+                android:paddingEnd="4dp">
+
+                <ImageView
+                    android:layout_width="28dp"
+                    android:layout_height="36dp"
+                    android:importantForAccessibility="no"
+                    android:src="@drawable/ic_logo_gemvoice" />
+
+                <TextView
+                    android:id="@+id/teksMerek"
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_marginStart="8dp"
+                    android:layout_weight="1"
+                    android:fontFamily="@font/plus_jakarta_sans_extrabold"
+                    android:text="@string/app_name"
+                    android:textColor="@color/coklat_tua"
+                    android:textSize="20sp" />
+
+                <com.google.android.material.button.MaterialButton
+                    android:id="@+id/tombolAturJasa"
+                    style="@style/Widget.InvoiceAkik.Button.Teks"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:text="@string/tombol_atur_jasa" />
+            </LinearLayout>
+
+            <ImageView
+                android:layout_width="220dp"
+                android:layout_height="189dp"
+                android:layout_marginTop="4dp"
+                android:importantForAccessibility="no"
+                android:scaleType="fitCenter"
+                android:src="@drawable/ilustrasi_kios" />
+        </LinearLayout>
+
+        <!-- Kartu ringkasan menumpuk di atas header (margin atas negatif), sesuai desain. -->
+        <com.google.android.material.card.MaterialCardView
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginHorizontal="16dp"
+            android:layout_marginTop="-44dp"
+            app:cardBackgroundColor="@color/netral_permukaan"
+            app:cardCornerRadius="22dp"
+            app:cardElevation="3dp"
+            app:strokeColor="@color/netral_garis"
+            app:strokeWidth="1dp">
+
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:orientation="vertical"
+                android:paddingHorizontal="20dp"
+                android:paddingVertical="16dp">
+
+                <TextView
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:text="@string/label_pendapatan_hari_ini"
+                    android:textAppearance="?attr/textAppearanceTitleSmall"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/teksTotalHariIni"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="?attr/textAppearanceHeadlineMedium"
+                    android:textColor="?attr/colorPrimary" />
+
+                <TextView
+                    android:id="@+id/teksRingkasan"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="2dp"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant" />
+
+                <TextView
+                    android:id="@+id/teksKosongHariIni"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:layout_marginTop="8dp"
+                    android:text="@string/kosong_beranda"
+                    android:textAppearance="?attr/textAppearanceBodyMedium"
+                    android:textColor="?attr/colorOnSurfaceVariant"
+                    android:visibility="gone" />
+            </LinearLayout>
+        </com.google.android.material.card.MaterialCardView>
 
         <LinearLayout
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
             android:orientation="vertical"
-            android:paddingHorizontal="16dp"
-            android:paddingBottom="24dp">
-
-            <!-- Satu baris ringkasan, bukan kartu statistik (PRD bagian 6). -->
-            <TextView
-                android:id="@+id/teksRingkasan"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="8dp"
-                android:textAppearance="?attr/textAppearanceHeadlineSmall"
-                android:textColor="?attr/colorOnSurface" />
-
-            <TextView
-                android:id="@+id/teksKosongHariIni"
-                android:layout_width="match_parent"
-                android:layout_height="wrap_content"
-                android:layout_marginTop="4dp"
-                android:text="@string/kosong_beranda"
-                android:textAppearance="?attr/textAppearanceBodyLarge"
-                android:textColor="?attr/colorOnSurfaceVariant"
-                android:visibility="gone" />
+            android:paddingHorizontal="16dp">
 
             <!-- Satu tombol utama per layar, tinggi minimal 56dp (PRD bagian 6). -->
             <com.google.android.material.button.MaterialButton
@@ -59,7 +133,7 @@
                 style="@style/Widget.InvoiceAkik.Button.Utama"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="20dp"
+                android:layout_marginTop="16dp"
                 android:text="@string/tombol_transaksi_baru" />
 
             <!-- Hanya tampil jika ada pesanan yang masih Dikerjakan atau Selesai (belum Diambil). -->
@@ -75,9 +149,9 @@
                     android:id="@+id/teksJudulBelumDiambil"
                     android:layout_width="match_parent"
                     android:layout_height="wrap_content"
-                    android:layout_marginBottom="4dp"
-                    android:textAppearance="?attr/textAppearanceTitleMedium"
-                    android:textColor="?attr/colorPrimary" />
+                    android:layout_marginBottom="8dp"
+                    android:textAppearance="?attr/textAppearanceTitleLarge"
+                    android:textColor="@color/coklat_tua" />
 
                 <LinearLayout
                     android:id="@+id/daftarBelumDiambil"
@@ -89,19 +163,17 @@
             <TextView
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
-                android:layout_marginTop="28dp"
-                android:layout_marginBottom="4dp"
+                android:layout_marginTop="24dp"
+                android:layout_marginBottom="8dp"
                 android:text="@string/judul_transaksi_terakhir"
-                android:textAppearance="?attr/textAppearanceTitleMedium"
-                android:textColor="?attr/colorOnSurface" />
+                android:textAppearance="?attr/textAppearanceTitleLarge"
+                android:textColor="@color/coklat_tua" />
 
             <LinearLayout
                 android:id="@+id/daftarTerakhir"
                 android:layout_width="match_parent"
                 android:layout_height="wrap_content"
                 android:orientation="vertical" />
-
         </LinearLayout>
-    </androidx.core.widget.NestedScrollView>
-
-</LinearLayout>
+    </LinearLayout>
+</androidx.core.widget.NestedScrollView>

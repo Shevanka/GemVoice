@@ -1,0 +1,81 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon jasa "Patri + cuci": gabungan ikon Patri (kiri atas) dan Cuci (kanan bawah). Sumber: Figma. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <group android:scaleX="0.6667" android:scaleY="0.6667">
+        <path
+            android:pathData="M26 23L18 31L21 34L29 26"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M18 31L13 36L17 35L21 34L18 31Z"
+            android:fillColor="@color/ikon_isi"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M25 17L34 8C35.3333 6.66667 36.6667 6.66667 38 8L41 11C42.3333 12.3333 42.3333 13.6667 41 15L32 24C30.6667 25.3333 29.3333 25.3333 28 24L25 21C23.6667 19.6667 23.6667 18.3333 25 17Z"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M23 23L26 26M31 15L35 19"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M8 32L9 34M5 38H8M10 43L11 40"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round" />
+    </group>
+    <group android:translateX="18" android:translateY="18" android:scaleX="0.625" android:scaleY="0.625">
+        <path
+            android:pathData="M35 28C35 36.2843 29.6274 43 23 43C16.3726 43 11 36.2843 11 28C11 19.7157 16.3726 13 23 13C29.6274 13 35 19.7157 35 28Z"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M23 13L16 22V34L23 43L30 34V22L23 13Z"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M12 22H16H30H34M12 34H16H30H34"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M8 5C7 8 4 10 4 13C4 14.0609 4.42143 15.0783 5.17157 15.8284C5.92172 16.5786 6.93913 17 8 17C9.06087 17 10.0783 16.5786 10.8284 15.8284C11.5786 15.0783 12 14.0609 12 13C12 10 9 8 8 5Z"
+            android:fillColor="@color/ikon_isi"
+            android:fillAlpha="0.3"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M41 24C40 27 38 29 38 31C38 31.7956 38.3161 32.5587 38.8787 33.1213C39.4413 33.6839 40.2044 34 41 34C41.7956 34 42.5587 33.6839 43.1213 33.1213C43.6839 32.5587 44 31.7956 44 31C44 29 42 27 41 24Z"
+            android:fillColor="@color/ikon_isi"
+            android:fillAlpha="0.3"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineCap="round"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M36 3L38 9L44 11L38 13L36 19L34 13L28 11L34 9L36 3Z"
+            android:strokeColor="@color/ikon_garis"
+            android:strokeWidth="2"
+            android:strokeLineJoin="round" />
+    </group>
+</vector>

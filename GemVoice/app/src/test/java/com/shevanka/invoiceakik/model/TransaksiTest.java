@@ -179,4 +179,16 @@ public class TransaksiTest {
         t.setUangMuka(50_000);
         assertFalse(t.isValid());
     }
+
+    @Test
+    public void jumlah_jasa_dari_item_atau_dari_ringkasan_daftar() {
+        Transaksi dariDaftar = new Transaksi();
+        dariDaftar.setJumlahJasa(3);           // diisi DAO tanpa memuat item
+        assertEquals(3, dariDaftar.getJumlahJasa());
+
+        Transaksi lengkap = new Transaksi();
+        lengkap.tambahItem(new DetailTransaksi(jasa(1, "Buat cincin", 250_000)));
+        lengkap.setJumlahJasa(9);               // diabaikan karena item sudah dimuat
+        assertEquals(1, lengkap.getJumlahJasa());
+    }
 }

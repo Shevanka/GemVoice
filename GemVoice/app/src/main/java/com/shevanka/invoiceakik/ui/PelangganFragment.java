@@ -11,7 +11,6 @@ import android.widget.TextView;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.fragment.app.Fragment;
-import androidx.recyclerview.widget.DividerItemDecoration;
 import androidx.recyclerview.widget.LinearLayoutManager;
 import androidx.recyclerview.widget.RecyclerView;
 
@@ -33,6 +32,7 @@ public class PelangganFragment extends Fragment {
     private PelangganDao pelangganDao;
     private TextInputEditText inputCari;
     private TextView teksKosong;
+    private TextView teksJumlahPelanggan;
     private RecyclerView recyclerView;
     private PelangganAdapter adapter;
 
@@ -51,14 +51,13 @@ public class PelangganFragment extends Fragment {
         pelangganDao = new PelangganDao(DatabaseHelper.getInstance(requireContext()));
         inputCari = view.findViewById(R.id.inputCariPelanggan);
         teksKosong = view.findViewById(R.id.teksKosongPelanggan);
+        teksJumlahPelanggan = view.findViewById(R.id.teksJumlahPelanggan);
         recyclerView = view.findViewById(R.id.daftarPelanggan);
 
         adapter = new PelangganAdapter(
                 pelanggan -> RiwayatPelangganActivity.buka(requireContext(), pelanggan.getId()));
         LinearLayoutManager layoutManager = new LinearLayoutManager(requireContext());
         recyclerView.setLayoutManager(layoutManager);
-        recyclerView.addItemDecoration(
-                new DividerItemDecoration(requireContext(), layoutManager.getOrientation()));
         recyclerView.setAdapter(adapter);
 
         inputCari.addTextChangedListener(new TextWatcher() {
@@ -89,6 +88,7 @@ public class PelangganFragment extends Fragment {
     private void muatData(String kataKunci) {
         String kunci = kataKunci == null ? "" : kataKunci.trim();
         long totalPelanggan = pelangganDao.jumlahSemua();
+        teksJumlahPelanggan.setText(getString(R.string.jumlah_pelanggan_tersimpan, (int) totalPelanggan));
 
         if (totalPelanggan == 0) {
             teksKosong.setText(R.string.kosong_pelanggan);

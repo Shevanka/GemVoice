@@ -1,37 +1,64 @@
 <?xml version="1.0" encoding="utf-8"?>
+<!-- Layar Pelanggan (desain Figma "07 Pelanggan"): header krem berisi judul, jumlah pelanggan,
+     dan kolom cari berbentuk pil; daftar pelanggan berupa kartu. -->
 <LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
     xmlns:app="http://schemas.android.com/apk/res-auto"
     android:layout_width="match_parent"
     android:layout_height="match_parent"
     android:orientation="vertical">
 
-    <com.google.android.material.appbar.MaterialToolbar
-        android:id="@+id/toolbar"
-        android:layout_width="match_parent"
-        android:layout_height="?attr/actionBarSize"
-        app:title="@string/judul_pelanggan" />
-
-    <com.google.android.material.textfield.TextInputLayout
-        android:id="@+id/layoutCariPelanggan"
-        style="@style/Widget.Material3.TextInputLayout.OutlinedBox"
+    <LinearLayout
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
-        android:layout_marginHorizontal="16dp"
-        android:layout_marginTop="4dp"
-        android:layout_marginBottom="8dp"
-        android:hint="@string/hint_cari_pelanggan"
-        app:endIconMode="clear_text"
-        app:startIconDrawable="@drawable/ic_search">
+        android:background="@drawable/latar_header"
+        android:orientation="vertical"
+        android:paddingHorizontal="16dp"
+        android:paddingTop="12dp"
+        android:paddingBottom="20dp">
 
-        <com.google.android.material.textfield.TextInputEditText
-            android:id="@+id/inputCariPelanggan"
+        <TextView
             android:layout_width="match_parent"
             android:layout_height="wrap_content"
-            android:imeOptions="actionSearch"
-            android:inputType="text"
-            android:minHeight="56dp"
-            android:textSize="16sp" />
-    </com.google.android.material.textfield.TextInputLayout>
+            android:accessibilityHeading="true"
+            android:text="@string/judul_pelanggan"
+            android:textAppearance="?attr/textAppearanceHeadlineMedium"
+            android:textColor="@color/coklat_tua" />
+
+        <TextView
+            android:id="@+id/teksJumlahPelanggan"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="2dp"
+            android:textAppearance="?attr/textAppearanceBodyMedium"
+            android:textColor="?attr/colorOnSurfaceVariant" />
+
+        <com.google.android.material.textfield.TextInputLayout
+            android:id="@+id/layoutCariPelanggan"
+            style="@style/Widget.InvoiceAkik.Kolom"
+            android:layout_width="match_parent"
+            android:layout_height="wrap_content"
+            android:layout_marginTop="14dp"
+            app:boxBackgroundColor="@color/netral_permukaan"
+            app:boxCornerRadiusBottomEnd="28dp"
+            app:boxCornerRadiusBottomStart="28dp"
+            app:boxCornerRadiusTopEnd="28dp"
+            app:boxCornerRadiusTopStart="28dp"
+            app:boxStrokeWidth="0dp"
+            app:endIconMode="clear_text"
+            app:hintEnabled="false"
+            app:startIconDrawable="@drawable/ic_search">
+
+            <com.google.android.material.textfield.TextInputEditText
+                android:id="@+id/inputCariPelanggan"
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:hint="@string/hint_cari_pelanggan"
+                android:imeOptions="actionSearch"
+                android:inputType="text"
+                android:minHeight="52dp"
+                android:textSize="16sp" />
+        </com.google.android.material.textfield.TextInputLayout>
+    </LinearLayout>
 
     <TextView
         android:id="@+id/teksKosongPelanggan"
@@ -50,6 +77,7 @@
         android:layout_weight="1"
         android:clipToPadding="false"
         android:paddingHorizontal="16dp"
+        android:paddingTop="16dp"
         android:paddingBottom="16dp" />
 
 </LinearLayout>

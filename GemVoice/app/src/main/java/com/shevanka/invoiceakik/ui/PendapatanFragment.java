@@ -208,7 +208,7 @@ public class PendapatanFragment extends Fragment {
         }
 
         tombolPilihPeriode.setText(namaPeriode);
-        teksNamaPeriode.setText(namaPeriode);
+        teksNamaPeriode.setText(getString(R.string.label_total_periode, namaPeriode));
         teksTotalPendapatan.setText(FormatRupiah.rupiah(total));
 
         long totalBelumLunas = 0;
@@ -235,14 +235,7 @@ public class PendapatanFragment extends Fragment {
         LayoutInflater inflater = LayoutInflater.from(requireContext());
         for (Transaksi t : daftar) {
             View baris = inflater.inflate(R.layout.item_transaksi, daftarTransaksiPeriode, false);
-            ((TextView) baris.findViewById(R.id.teksNama)).setText(t.getNamaPelanggan());
-            ((TextView) baris.findViewById(R.id.teksKeterangan)).setText(getString(
-                    R.string.keterangan_baris_transaksi,
-                    t.getNoInvoice(),
-                    TanggalUtil.tampil(t.getTanggal())));
-            BarisTransaksiBinder.ikatStatus(baris.findViewById(R.id.teksStatusBaris), t);
-            ((TextView) baris.findViewById(R.id.teksTotal)).setText(
-                    FormatRupiah.rupiah(t.getTotal()));
+            BarisTransaksiBinder.ikat(baris, t, t.getNamaPelanggan());
             baris.setOnClickListener(v -> DetailInvoiceActivity.buka(requireContext(), t.getId()));
             daftarTransaksiPeriode.addView(baris);
         }

@@ -14,6 +14,8 @@ public class Transaksi extends Entitas {
     private String noInvoice;
     private long idPelanggan;
     private String namaPelanggan;  // hasil JOIN ke tabel pelanggan, untuk daftar
+    private String namaJasaUtama;  // jasa pertama, untuk ikon di daftar (tanpa memuat semua item)
+    private int jumlahJasa;        // jumlah item jasa, untuk daftar
     private String tanggal;  // yyyy-MM-dd HH:mm:ss
     private boolean statusKirimWa;
     private StatusPesanan statusPesanan = StatusPesanan.DIKERJAKAN;
@@ -43,6 +45,23 @@ public class Transaksi extends Entitas {
 
     public void setNamaPelanggan(String namaPelanggan) {
         this.namaPelanggan = namaPelanggan;
+    }
+
+    public String getNamaJasaUtama() {
+        return namaJasaUtama;
+    }
+
+    public void setNamaJasaUtama(String namaJasaUtama) {
+        this.namaJasaUtama = namaJasaUtama;
+    }
+
+    /** Jumlah item jasa: dari daftar item bila sudah dimuat, jika tidak dari hasil query daftar. */
+    public int getJumlahJasa() {
+        return items.isEmpty() ? jumlahJasa : items.size();
+    }
+
+    public void setJumlahJasa(int jumlahJasa) {
+        this.jumlahJasa = jumlahJasa;
     }
 
     public String getTanggal() {

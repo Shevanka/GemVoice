@@ -1,0 +1,25 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Ikon jasa "Buat cincin". Sumber: Figma "GemVoice UI/UX", komponen Ikon jasa / Buat cincin. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:pathData="M18 17C13 19 10 24 10 29C10 37 16 43 24 43C32 43 38 37 38 29C38 24 35 19 30 17"
+        android:strokeColor="@color/ikon_garis"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M21 21C17 22 14 25 14 29C14 35 18 39 24 39C30 39 34 35 34 29C34 25 31 22 27 21"
+        android:strokeColor="@color/ikon_garis"
+        android:strokeWidth="2"
+        android:strokeLineCap="round"
+        android:strokeLineJoin="round" />
+    <path
+        android:pathData="M24 21C27.866 21 31 17.4183 31 13C31 8.58172 27.866 5 24 5C20.134 5 17 8.58172 17 13C17 17.4183 20.134 21 24 21Z"
+        android:fillColor="@color/ikon_isi"
+        android:strokeColor="@color/ikon_garis"
+        android:strokeWidth="2" />
+</vector>

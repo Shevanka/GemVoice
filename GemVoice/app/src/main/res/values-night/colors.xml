@@ -12,4 +12,6 @@
     <color name="krem">#2A231E</color>
     <color name="coklat">#D9A98F</color>
     <color name="coklat_tua">#E8C9B5</color>
+    <color name="ikon_garis">#D9A98F</color>
+    <color name="ikon_isi">#8A5A44</color>
 </resources>

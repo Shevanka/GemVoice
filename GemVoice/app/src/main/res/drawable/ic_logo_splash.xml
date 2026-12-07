@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Logo GemVoice untuk layar pembuka; warnanya tetap (tidak ikut mode gelap) karena latarnya selalu krem. Sumber: Figma, komponen Logo / Tanda. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="45dp"
+    android:height="58dp"
+    android:viewportWidth="90"
+    android:viewportHeight="116">
+    <group android:translateX="-38" android:translateY="-22">
+        <path
+            android:pathData="M96 39H124V99L117 95L110 99L103 95L96 99V39Z"
+            android:fillColor="#FFFBF6EE"
+            android:strokeColor="#FF6B4A3A"
+            android:strokeWidth="3"
+            android:strokeLineJoin="round" />
+        <path
+            android:pathData="M104 53H116M104 64H116"
+            android:strokeColor="#FF6B4A3A"
+            android:strokeWidth="3"
+            android:strokeLineCap="round" />
+        <path
+            android:pathData="M109 100C109 120 95 135 75 135C55 135 41 120 41 100C41 80 55 66 75 66C95 66 109 80 109 100Z"
+            android:strokeColor="#FF6B4A3A"
+            android:strokeWidth="3" />
+        <path
+            android:pathData="M99 100C99 114 89 125 75 125C61 125 51 114 51 100C51 86 61 76 75 76C89 76 99 86 99 100Z"
+            android:strokeColor="#FF6B4A3A"
+            android:strokeWidth="3" />
+        <path
+            android:pathData="M75 89C90.464 89 103 74.6731 103 57C103 39.3269 90.464 25 75 25C59.536 25 47 39.3269 47 57C47 74.6731 59.536 89 75 89Z"
+            android:fillColor="#2F5D50"
+            android:strokeColor="#FF6B4A3A"
+            android:strokeWidth="3" />
+        <path
+            android:pathData="M61 48C62 43 65 39 69 38"
+            android:strokeColor="#DCE8DF"
+            android:strokeWidth="3"
+            android:strokeLineCap="round" />
+    </group>
+</vector>

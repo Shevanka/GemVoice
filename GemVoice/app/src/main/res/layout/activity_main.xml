@@ -23,6 +23,10 @@
         android:layout_width="match_parent"
         android:layout_height="wrap_content"
         android:background="@color/netral_permukaan"
+        app:itemActiveIndicatorStyle="@style/Widget.InvoiceAkik.IndikatorNavigasi"
+        app:itemIconTint="@color/navigasi_item"
+        app:itemTextAppearanceActive="?attr/textAppearanceLabelLarge"
+        app:itemTextColor="@color/navigasi_item"
         app:labelVisibilityMode="labeled"
         app:menu="@menu/menu_navigasi_bawah" />
 
