@@ -812,36 +812,41 @@ public void polymorphism_isValid_lewat_tipe_induk() {
 
 ### 2. Uji Fungsional (Black-box)
 
-Dijalankan manual di Android Emulator dan HP dengan **data contoh**. Isi kolom **Hasil** setelah pengujian.
+Dijalankan manual pada 7 Desember 2026 di HP **iQOO Z7 5G** (mode gelap) dengan **data contoh**: pelanggan *Budi Santoso* (`081234567890`) dan *Siti Aminah* (tanpa no. WA).
+
+**Ringkasan:** 9 lulus, 3 lulus sebagian (perlu dicek ulang), 1 gagal lalu diperbaiki.
 
 | No | Alur | Skenario | Langkah | Hasil yang diharapkan | Hasil |
 | --- | --- | --- | --- | --- | --- |
-| 1 | A1 | Transaksi 3 jasa, pelanggan baru | Isi nama, no. WA `081234567890`, tambah Buat cincin, Cuci, Patri, ubah harga Patri jadi `25.000`, simpan | Total `Rp295.000`, tanggal otomatis, nomor `INV-YYYYMMDD-001`, pelanggan baru muncul di menu Pelanggan | |
-| 2 | A1 | Validasi form | Simpan dengan nama kosong; lalu simpan tanpa jasa; lalu harga `0` | Muncul pesan kesalahan di kolom terkait, data tidak tersimpan | |
-| 3 | A1 | Pelanggan lama | Ketik huruf awal nama pelanggan yang sudah ada, pilih saran | Nama dan no. WA terisi, tidak ada pelanggan dobel | |
-| 4 | A1 | Simpan ganda | Tekan **Simpan & Buat Invoice** dua kali dengan cepat | Hanya satu invoice tersimpan; tombol Back dari Detail Invoice tidak kembali ke form | |
-| 5 | A2 | Kirim ke WA | Buka invoice pelanggan yang punya no. WA, tekan **Kirim ke WA** | WhatsApp terbuka di chat `6281234567890` dengan pesan invoice lengkap; `status_kirim_wa` tersimpan sebagai terkirim | |
-| 6 | A2 | Tanpa no. WA | Buat transaksi tanpa no. WA, buka Detail Invoice | Tombol utama **Tunjukkan ke Pelanggan**; ditekan → invoice layar penuh huruf besar, ketuk untuk menutup | |
-| 7 | A3 | Status dan DP | Transaksi `Rp295.000` dengan DP `Rp100.000`, status Dikerjakan; ubah ke Selesai, lalu **Tandai Lunas**, lalu Diambil | Sisa `Rp195.000` → lunas; transaksi hilang dari *Pesanan belum diambil* setelah Diambil | |
-| 8 | A4 | Rekap harian/bulanan | Buat 3 transaksi hari ini, buka Pendapatan | Total **Hari Ini** dan **Bulan Ini** sama dengan hitungan manual | |
-| 9 | A4 | Ekspor | Tekan **Ekspor CSV** dan **Ekspor PDF** | File tersimpan, CSV terbuka rapi di Excel, PDF berisi rekap bulan terpilih | |
-| 10 | Pendukung | Sembunyikan jasa | Sembunyikan "Cuci", lalu tambah jasa bernama "cuci" | "Cuci" hilang dari pilihan form tapi tetap tampil di invoice lama; ditambah lagi → tampil kembali tanpa error | |
-| 11 | Pendukung | Persistensi | Tutup paksa aplikasi lalu buka lagi | Semua data masih ada | |
-| 12 | Pendukung | Backup dan restore | **Cadangkan**, tambah 1 transaksi, lalu **Pulihkan** file cadangan | Data kembali ke kondisi saat dicadangkan; file bukan database ditolak | |
-| 13 | Non-fungsional | Aksesibilitas | Ubah ukuran font HP ke 130% dan 200% | Tidak ada teks terpotong; semua tombol tetap bisa ditekan | |
+| 1 | A1 | Transaksi 3 jasa, pelanggan baru | Isi nama, no. WA `081234567890`, tambah Buat cincin, Cuci, Patri, ubah harga Patri jadi `25.000`, simpan | Total `Rp295.000`, tanggal otomatis, nomor `INV-YYYYMMDD-001`, pelanggan baru muncul di menu Pelanggan | Lulus. Total `Rp295.000`, tanggal terisi otomatis `7 Desember 2026, 17:14`, nomor `INV-20261207-001`, Budi Santoso muncul di menu Pelanggan |
+| 2 | A1 | Validasi form | Simpan dengan nama kosong; lalu simpan tanpa jasa; lalu harga `0` | Muncul pesan kesalahan di kolom terkait, data tidak tersimpan | Lulus. Muncul *Nama pelanggan wajib diisi*, *Pilih jenis jasa terlebih dahulu*, dan *Harga harus lebih dari 0*; tidak ada data tersimpan |
+| 3 | A1 | Pelanggan lama | Ketik huruf awal nama pelanggan yang sudah ada, pilih saran | Nama dan no. WA terisi, tidak ada pelanggan dobel | Lulus. Ketik `bu` → saran *Budi Santoso (6281234567890)*; nama dan no. WA terisi; menu Pelanggan tetap 2 orang (Budi: 2 transaksi) |
+| 4 | A1 | Simpan ganda | Tekan **Simpan & Buat Invoice** dua kali dengan cepat | Hanya satu invoice tersimpan; tombol Back dari Detail Invoice tidak kembali ke form | Lulus. Ketuk dua kali cepat → hanya `INV-20261207-001` yang tersimpan; Back dari Detail Invoice kembali ke Beranda |
+| 5 | A2 | Kirim ke WA | Buka invoice pelanggan yang punya no. WA, tekan **Kirim ke WA** | WhatsApp terbuka di chat `6281234567890` dengan pesan invoice lengkap; `status_kirim_wa` tersimpan sebagai terkirim | Lulus sebagian. WhatsApp terbuka ke `+62 812-3456-7890` dan label *Sudah dikirim ke WhatsApp* tersimpan, tetapi nomor contoh tidak terdaftar di WhatsApp sehingga isi pesan belum terlihat. Perlu diulang dengan nomor WA aktif |
+| 6 | A2 | Tanpa no. WA | Buat transaksi tanpa no. WA, buka Detail Invoice | Tombol utama **Tunjukkan ke Pelanggan**; ditekan → invoice layar penuh huruf besar, ketuk untuk menutup | Lulus. Tombol utama *Tunjukkan ke Pelanggan*; invoice tampil layar penuh berhuruf besar dan tertutup saat diketuk |
+| 7 | A3 | Status dan DP | Transaksi `Rp295.000` dengan DP `Rp100.000`, status Dikerjakan; ubah ke Selesai, lalu **Tandai Lunas**, lalu Diambil | Sisa `Rp195.000` → lunas; transaksi hilang dari *Pesanan belum diambil* setelah Diambil | Lulus (memakai 1 item seharga `Rp295.000`). Sisa `Rp195.000` → *Lunas* setelah **Tandai Lunas**; setelah Diambil transaksi hilang dari *Pesanan belum diambil* |
+| 8 | A4 | Rekap harian/bulanan | Buat 3 transaksi hari ini, buka Pendapatan | Total **Hari Ini** dan **Bulan Ini** sama dengan hitungan manual | Lulus. **Hari Ini** dan **Bulan Ini** sama-sama `Rp620.000` dari 3 transaksi (295.000 + 295.000 + 30.000) |
+| 9 | A4 | Ekspor | Tekan **Ekspor CSV** dan **Ekspor PDF** | File tersimpan, CSV terbuka rapi di Excel, PDF berisi rekap bulan terpilih | Lulus sebagian. `rekap-2026-12.csv` (401 B) dan `rekap-2026-12.pdf` (50 KB) tersimpan di folder Downloads; isi CSV di Excel dan isi PDF belum dibuka |
+| 10 | Pendukung | Sembunyikan jasa | Sembunyikan "Cuci", lalu tambah jasa bernama "cuci" | "Cuci" hilang dari pilihan form tapi tetap tampil di invoice lama; ditambah lagi → tampil kembali tanpa error | Lulus sebagian. Cuci tampil berbingkai putus-putus dengan label *Disembunyikan*; menambah jasa `cuci` menampilkan kembali jasa Cuci yang lama tanpa duplikat dan tanpa error. Pilihan di form saat Cuci tersembunyi dan invoice lama belum dicek |
+| 11 | Pendukung | Persistensi | Tutup paksa aplikasi lalu buka lagi | Semua data masih ada | Lulus. Aplikasi ditutup dari Recents lalu dibuka lagi; ringkasan `Rp620.000` dan 3 transaksi masih ada |
+| 12 | Pendukung | Backup dan restore | **Cadangkan**, tambah 1 transaksi, lalu **Pulihkan** file cadangan | Data kembali ke kondisi saat dicadangkan; file bukan database ditolak | Lulus. Setelah dipulihkan, transaksi ke-4 hilang dan data kembali ke 3 transaksi; memilih file CSV ditolak dengan pesan *File yang dipilih bukan database SQLite* |
+| 13 | Non-fungsional | Aksesibilitas | Ubah ukuran font HP ke 130% dan 200% | Tidak ada teks terpotong; semua tombol tetap bisa ditekan | Gagal, sudah diperbaiki. Di ukuran font **Largest**, teks lain membungkus dengan rapi, tetapi tombol status *Dikerjakan* terpotong jadi *Dikerja...*. Tombol status kini mengecilkan teks otomatis; perlu dicek ulang |
 
 ---
 
 ## Screenshot (Data Contoh)
 
-Simpan tangkapan layar aplikasi dari Emulator / HP (menggunakan **data contoh**, bukan data pelanggan asli) di folder [`docs/screenshots/`](docs/screenshots/README.md), lalu tampilkan di bagian ini sebelum demo UAS:
+Diambil dari HP iQOO Z7 5G (mode gelap) saat uji fungsional, memakai **data contoh**, bukan data pelanggan asli.
 
-- `beranda.png` — Layar Beranda dengan ringkasan hari ini dan transaksi terakhir (*data contoh*)
-- `form_transaksi.png` — Form Transaksi dengan beberapa item jasa (*data contoh*)
-- `detail_invoice.png` — Detail Invoice siap kirim ke WhatsApp (*data contoh*)
-- `pelanggan.png` — Daftar Pelanggan & Riwayat Transaksi (*data contoh*)
-- `pendapatan.png` — Rekap Pendapatan Harian / Bulanan (*data contoh*)
-- `kelola_jasa.png` — Layar Atur Jasa (*data contoh*)
+| Beranda | Form Transaksi | Detail Invoice |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/beranda.png" width="230" alt="Beranda"> | <img src="docs/screenshots/form_transaksi.png" width="230" alt="Form Transaksi"> | <img src="docs/screenshots/detail_invoice.png" width="230" alt="Detail Invoice"> |
+| Ringkasan hari ini dan pesanan belum diambil | Tiga item jasa, harga Patri diubah, total otomatis | Kop berlogo, rincian berikon, tombol Kirim ke WA |
+
+| Pelanggan | Pendapatan | Atur Jasa |
+| :---: | :---: | :---: |
+| <img src="docs/screenshots/pelanggan.png" width="230" alt="Pelanggan"> | <img src="docs/screenshots/pendapatan.png" width="230" alt="Pendapatan"> | <img src="docs/screenshots/kelola_jasa.png" width="230" alt="Atur Jasa"> |
+| Inisial dan jumlah transaksi per pelanggan | Rekap bulanan, grafik 6 bulan, ekspor CSV/PDF | Jasa tersembunyi berbingkai putus-putus |
 
 ---
 
@@ -871,11 +876,11 @@ Simpan tangkapan layar aplikasi dari Emulator / HP (menggunakan **data contoh**,
 - [ ] Input transaksi berisi 2–3 jasa selesai dalam kurang dari 1 menit; total dan tanggal terisi otomatis.
 - [ ] Nomor invoice terbentuk otomatis (`INV-YYYYMMDD-XXX`) dan tidak pernah dobel.
 - [ ] Tombol **Kirim ke WA** membuka WhatsApp di chat pelanggan dengan pesan invoice lengkap.
-- [ ] Transaksi tanpa no. WA tetap tersimpan; tombol utama berubah menjadi **Tunjukkan ke Pelanggan** dan menampilkan invoice layar penuh (huruf minimal 24sp).
+- [x] Transaksi tanpa no. WA tetap tersimpan; tombol utama berubah menjadi **Tunjukkan ke Pelanggan** dan menampilkan invoice layar penuh (huruf minimal 24sp).
 - [ ] Jasa yang disembunyikan hilang dari pilihan form tapi tetap muncul di invoice lama; menambah jasa dengan nama yang sama menampilkannya lagi tanpa error.
-- [ ] Pelanggan lama muncul sebagai saran saat mengetik nama; riwayat transaksinya bisa dilihat di layar **Pelanggan**.
-- [ ] Rekap pendapatan **Hari Ini** dan **Bulan Ini** cocok dengan hitungan manual dari data uji.
-- [ ] Data tetap ada setelah aplikasi ditutup dan dibuka ulang (tersimpan lokal di SQLite).
+- [x] Pelanggan lama muncul sebagai saran saat mengetik nama; riwayat transaksinya bisa dilihat di layar **Pelanggan**.
+- [x] Rekap pendapatan **Hari Ini** dan **Bulan Ini** cocok dengan hitungan manual dari data uji.
+- [x] Data tetap ada setelah aplikasi ditutup dan dibuka ulang (tersimpan lokal di SQLite).
 - [ ] Menjelaskan letak *encapsulation*, *inheritance*, *polymorphism*, dan *abstraction* langsung pada kode.
 - [ ] APK ter-install dan berjalan lancar di HP Android (termasuk uji ukuran font 130% dan 200%).
-- [ ] Menambahkan screenshot (*data contoh*) ke `docs/screenshots/`.
+- [x] Menambahkan screenshot (*data contoh*) ke `docs/screenshots/`.

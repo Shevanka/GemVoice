@@ -127,9 +127,15 @@
     <style name="Widget.InvoiceAkik.Button.Pilihan" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:textSize">16sp</item>
-        <item name="android:paddingStart">6dp</item>
-        <item name="android:paddingEnd">6dp</item>
-        <item name="android:maxLines">2</item>
+        <item name="android:paddingStart">4dp</item>
+        <item name="android:paddingEnd">4dp</item>
+        <!-- Di ukuran font HP terbesar, "Dikerjakan" tidak muat di sepertiga lebar layar.
+             Teks dikecilkan otomatis (paling kecil 11sp) supaya tidak terpotong jadi "Dikerja...". -->
+        <item name="android:maxLines">1</item>
+        <item name="autoSizeTextType">uniform</item>
+        <item name="autoSizeMinTextSize">11sp</item>
+        <item name="autoSizeMaxTextSize">16sp</item>
+        <item name="autoSizeStepGranularity">1sp</item>
     </style>
 
 </resources>

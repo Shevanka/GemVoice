@@ -1,12 +1,14 @@
-# Panduan Screenshot (Data Contoh)
+# Screenshot (Data Contoh)
 
-Simpan tangkapan layar dari Android Emulator atau HP Android ke folder ini menggunakan **data contoh** (bukan data pelanggan asli, sesuai PRD Bagian 6):
+Tangkapan layar diambil dari HP iQOO Z7 5G (mode gelap) saat uji fungsional 7 Desember 2026, memakai **data contoh** (bukan data pelanggan asli, sesuai PRD Bagian 6). Status bar HP sengaja dipotong.
 
-1. `beranda.png` — Layar Beranda (ringkasan hari ini, tombol **+ Transaksi Baru**, 5 transaksi terakhir).
-2. `form_transaksi.png` — Form Transaksi dengan 2–3 item jasa dan catatan.
-3. `detail_invoice.png` — Detail Invoice dengan tombol **Kirim ke WA**.
-4. `pelanggan.png` — Daftar Pelanggan beserta kolom pencarian dan riwayat transaksi.
-5. `pendapatan.png` — Rekap Pendapatan Harian / Bulanan.
-6. `kelola_jasa.png` — Layar **Atur Jasa**.
+| File | Isi |
+| --- | --- |
+| `beranda.png` | Beranda: ringkasan pendapatan hari ini, tombol **+ Transaksi Baru**, pesanan belum diambil |
+| `form_transaksi.png` | Form Transaksi dengan tiga item jasa, harga Patri diubah, total otomatis |
+| `detail_invoice.png` | Detail Invoice dengan kop berlogo, rincian jasa berikon, tombol **Kirim ke WA** |
+| `pelanggan.png` | Daftar Pelanggan dengan pencarian, inisial, dan jumlah transaksi |
+| `pendapatan.png` | Rekap Pendapatan bulanan, grafik 6 bulan, tombol ekspor CSV/PDF |
+| `kelola_jasa.png` | Atur Jasa, termasuk jasa tersembunyi berbingkai putus-putus |
 
-Setelah screenshot disimpan, tautkan gambarnya di bagian **Screenshot (Data Contoh)** pada `README.md` utama dengan keterangan *"data contoh"*.
+Semua gambar ditampilkan di bagian **Screenshot (Data Contoh)** pada `README.md` utama.
