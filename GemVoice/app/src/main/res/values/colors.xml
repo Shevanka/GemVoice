@@ -1,14 +1,23 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Palet dari PRD bagian 6: hijau giok tua + netral hangat. Bukan ungu bawaan Material 3. -->
+<!-- Palet GemVoice: hijau giok (PRD bagian 6) + krem dan coklat tanah dari desain Figma
+     "GemVoice UI/UX". Bukan ungu bawaan Material 3. -->
 <resources>
     <color name="giok">#2F5D50</color>
-    <color name="giok_muda">#D3E8DF</color>
+    <color name="giok_muda">#DDEBE5</color>
     <color name="giok_gelap">#0F2E25</color>
-    <color name="netral_latar">#FAF8F4</color>
+
+    <!-- Netral hangat -->
+    <color name="netral_latar">#FBF6EE</color>
     <color name="netral_permukaan">#FFFFFF</color>
-    <color name="netral_teks">#1F2421</color>
-    <color name="netral_teks_redup">#55605B</color>
-    <color name="netral_garis">#D9D4CB</color>
+    <color name="netral_teks">#2E2A25</color>
+    <!-- Teks redup: kontras ±5:1 di latar, ±4,8:1 di krem -->
+    <color name="netral_teks_redup">#6F6357</color>
+    <color name="netral_garis">#EADFCB</color>
+
+    <!-- Aksen krem dan coklat: header, chip status, tombol outline -->
+    <color name="krem">#F3E7D3</color>
+    <color name="coklat">#B98668</color>
+    <color name="coklat_tua">#6B4A3A</color>
 
     <!-- Khusus tombol Kirim ke WA. Teks putih di atasnya sekitar 5:1. -->
     <color name="wa_hijau">#15803D</color>

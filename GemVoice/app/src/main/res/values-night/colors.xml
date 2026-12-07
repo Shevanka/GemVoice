@@ -1,12 +1,15 @@
 <?xml version="1.0" encoding="utf-8"?>
-<!-- Versi gelap, dipakai otomatis jika HP memakai mode gelap. -->
+<!-- Versi gelap, dipakai otomatis jika HP memakai mode gelap. Tetap bernuansa hangat. -->
 <resources>
     <color name="giok">#8FC9B5</color>
     <color name="giok_muda">#1E4236</color>
     <color name="giok_gelap">#D3E8DF</color>
-    <color name="netral_latar">#141816</color>
-    <color name="netral_permukaan">#1C211F</color>
-    <color name="netral_teks">#E4E8E5</color>
-    <color name="netral_teks_redup">#A9B3AE</color>
-    <color name="netral_garis">#3A423E</color>
+    <color name="netral_latar">#171412</color>
+    <color name="netral_permukaan">#211D1A</color>
+    <color name="netral_teks">#EDE6DF</color>
+    <color name="netral_teks_redup">#B5AAA0</color>
+    <color name="netral_garis">#3D3530</color>
+    <color name="krem">#2A231E</color>
+    <color name="coklat">#D9A98F</color>
+    <color name="coklat_tua">#E8C9B5</color>
 </resources>

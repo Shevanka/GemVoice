@@ -6,10 +6,11 @@
         <item name="colorOnPrimary">@color/netral_latar</item>
         <item name="colorPrimaryContainer">@color/giok_muda</item>
         <item name="colorOnPrimaryContainer">@color/giok_gelap</item>
-        <item name="colorSecondary">@color/giok</item>
+        <!-- Sekunder coklat: pilihan status pesanan yang aktif tampil krem + coklat tua, sama dengan chip status di desain -->
+        <item name="colorSecondary">@color/coklat_tua</item>
         <item name="colorOnSecondary">@color/netral_latar</item>
-        <item name="colorSecondaryContainer">@color/giok_muda</item>
-        <item name="colorOnSecondaryContainer">@color/giok_gelap</item>
+        <item name="colorSecondaryContainer">@color/krem</item>
+        <item name="colorOnSecondaryContainer">@color/coklat_tua</item>
         <item name="android:colorBackground">@color/netral_latar</item>
         <item name="colorOnBackground">@color/netral_teks</item>
         <item name="colorSurface">@color/netral_latar</item>
@@ -23,6 +24,13 @@
         <item name="colorOutlineVariant">@color/netral_garis</item>
         <item name="android:statusBarColor">@color/netral_latar</item>
         <item name="android:windowLightStatusBar">@bool/status_bar_terang</item>
+        <!-- Kolom isian dan menu dropdown bersudut membulat (12dp), sesuai desain -->
+        <item name="shapeAppearanceCornerExtraSmall">@style/ShapeAppearance.InvoiceAkik.Kolom</item>
+    </style>
+
+    <style name="ShapeAppearance.InvoiceAkik.Kolom" parent="">
+        <item name="cornerFamily">rounded</item>
+        <item name="cornerSize">12dp</item>
     </style>
 
     <!-- Tombol aksi utama: satu per layar, tinggi 56dp, huruf 18sp. -->
@@ -35,6 +43,10 @@
     <style name="Widget.InvoiceAkik.Button.Sekunder" parent="Widget.Material3.Button.OutlinedButton">
         <item name="android:minHeight">48dp</item>
         <item name="android:textSize">16sp</item>
+        <item name="android:textColor">@color/tombol_sekunder_teks</item>
+        <item name="iconTint">@color/tombol_sekunder_teks</item>
+        <item name="strokeColor">@color/tombol_sekunder_garis</item>
+        <item name="strokeWidth">1.5dp</item>
     </style>
 
     <style name="Widget.InvoiceAkik.Button.Teks" parent="Widget.Material3.Button.TextButton">
