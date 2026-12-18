@@ -62,7 +62,8 @@ public class DatabaseBackupService {
 
     /**
      * Memvalidasi file cadangan di folder sementara (header SQLite, integrity check,
-     * dan kelengkapan 4 tabel utama) sebelum mengganti database aktif.
+     * kelengkapan 4 tabel utama, dan versi skema) sebelum mengganti database aktif.
+     * Jika penggantian gagal, data sebelumnya dikembalikan.
      */
     public void restore(InputStream in) throws IOException {
         File fileSementara = File.createTempFile("restore_invoice_akik_", ".db", appContext.getCacheDir());
@@ -79,17 +80,79 @@ public class DatabaseBackupService {
                     throw new IOException("Gagal menyiapkan folder database");
                 }
 
-                hapusFileSampingan(fileDb);
-                try (InputStream sumber = new FileInputStream(fileSementara)) {
-                    salinStreamKeFile(sumber, fileDb);
-                }
-
                 // Buka ulang agar onUpgrade berjalan otomatis jika cadangan dari versi lama.
-                helper.getWritableDatabase();
+                gantiDatabase(fileSementara, fileDb, () -> {
+                    try {
+                        helper.getWritableDatabase();
+                    } catch (RuntimeException e) {
+                        helper.close();
+                        throw e;
+                    }
+                });
             }
         } finally {
             //noinspection ResultOfMethodCallIgnored
             fileSementara.delete();
+        }
+    }
+
+    /**
+     * Mengganti isi fileDb dengan sumber. Data lama disalin dulu ke file pengaman dan
+     * dikembalikan jika penyalinan atau bukaUlang gagal. Database harus sudah ditutup.
+     */
+    static void gantiDatabase(File sumber, File fileDb, Runnable bukaUlang) throws IOException {
+        File pengaman = new File(fileDb.getPath() + ".sebelum");
+        File baru = new File(fileDb.getPath() + ".baru");
+        boolean adaDataLama = fileDb.exists();
+        try {
+            if (adaDataLama) {
+                salinFile(fileDb, pengaman);
+            }
+            salinFile(sumber, baru);
+            try {
+                hapusFileSampingan(fileDb);
+                pindahkan(baru, fileDb);
+                bukaUlang.run();
+            } catch (IOException | RuntimeException e) {
+                hapusFileSampingan(fileDb);
+                if (adaDataLama) {
+                    pindahkan(pengaman, fileDb);
+                } else {
+                    //noinspection ResultOfMethodCallIgnored
+                    fileDb.delete();
+                }
+                throw new IOException("File cadangan tidak dapat dibuka, data lama dikembalikan", e);
+            }
+        } finally {
+            //noinspection ResultOfMethodCallIgnored
+            baru.delete();
+            // Tanpa fileDb, file pengaman adalah satu-satunya salinan data, jadi jangan dihapus.
+            if (fileDb.exists()) {
+                //noinspection ResultOfMethodCallIgnored
+                pengaman.delete();
+            }
+        }
+    }
+
+    /** Di Android renameTo langsung menimpa tujuan, jadi fileDb tidak pernah setengah tertulis. */
+    private static void pindahkan(File asal, File tujuan) throws IOException {
+        if (asal.renameTo(tujuan)) {
+            return;
+        }
+        // Windows (unit test) menolak rename ke file yang sudah ada.
+        if (!tujuan.delete() || !asal.renameTo(tujuan)) {
+            throw new IOException("Gagal mengganti file database");
+        }
+    }
+
+    /** Versi 0 berarti bukan buatan aplikasi; versi lebih baru tidak bisa dibuka aplikasi ini. */
+    static void pastikanVersiDidukung(int versi) {
+        if (versi < 1) {
+            throw new IllegalArgumentException("File bukan cadangan aplikasi Invoice Kios Akik");
+        }
+        if (versi > DatabaseHelper.VERSI_DB) {
+            throw new IllegalArgumentException(
+                    "Cadangan dibuat oleh versi aplikasi yang lebih baru. Perbarui aplikasi dulu");
         }
     }
 
@@ -115,6 +178,8 @@ public class DatabaseBackupService {
                     throw new IllegalArgumentException("File database rusak");
                 }
             }
+
+            pastikanVersiDidukung(dbUji.getVersion());
 
             Set<String> tabelAda = new HashSet<>();
             try (Cursor cursor = dbUji.rawQuery(
@@ -153,6 +218,12 @@ public class DatabaseBackupService {
         new File(path + "-shm").delete();
         //noinspection ResultOfMethodCallIgnored
         new File(path + "-journal").delete();
+    }
+
+    private static void salinFile(File sumber, File tujuan) throws IOException {
+        try (InputStream in = new FileInputStream(sumber)) {
+            salinStreamKeFile(in, tujuan);
+        }
     }
 
     private static void salinFileKeStream(File sumber, OutputStream tujuan) throws IOException {

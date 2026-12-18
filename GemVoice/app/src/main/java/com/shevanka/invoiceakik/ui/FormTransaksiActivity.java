@@ -13,6 +13,7 @@ import android.widget.ImageView;
 import android.widget.LinearLayout;
 import android.widget.TextView;
 
+import androidx.activity.OnBackPressedCallback;
 import androidx.annotation.NonNull;
 import androidx.annotation.Nullable;
 import androidx.appcompat.app.AppCompatActivity;
@@ -20,6 +21,7 @@ import androidx.appcompat.app.AppCompatActivity;
 import com.google.android.material.appbar.MaterialToolbar;
 import com.google.android.material.button.MaterialButton;
 import com.google.android.material.button.MaterialButtonToggleGroup;
+import com.google.android.material.dialog.MaterialAlertDialogBuilder;
 import com.google.android.material.snackbar.Snackbar;
 import com.google.android.material.textfield.MaterialAutoCompleteTextView;
 import com.google.android.material.textfield.TextInputEditText;
@@ -47,9 +49,16 @@ import java.util.Locale;
  * Mendukung saran nama pelanggan lama, banyak item jasa dengan harga yang
  * bisa diubah, hapus item dengan Snackbar Urungkan, pilihan status pesanan,
  * uang muka (DP) opsional + hitung sisa otomatis, hitung total otomatis,
- * validasi input, dan pencegahan simpan ganda.
+ * validasi input, dan pencegahan simpan ganda. Isian dipertahankan saat layar
+ * dibuat ulang (rotasi, mode gelap, aplikasi ditutup sistem), dan Kembali meminta
+ * konfirmasi jika ada isian yang belum disimpan.
  */
 public class FormTransaksiActivity extends AppCompatActivity {
+
+    private static final String STATE_ID_PELANGGAN = "id_pelanggan";
+    private static final String STATE_ID_JASA = "id_jasa";
+    private static final String STATE_HARGA = "harga";
+    private static final String STATE_CATATAN = "catatan";
 
     private PelangganDao pelangganDao;
     private JasaDao jasaDao;
@@ -86,7 +95,17 @@ public class FormTransaksiActivity extends AppCompatActivity {
         transaksiDao = new TransaksiDao(db);
 
         MaterialToolbar toolbar = findViewById(R.id.toolbar);
-        toolbar.setNavigationOnClickListener(v -> finish());
+        toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
+        getOnBackPressedDispatcher().addCallback(this, new OnBackPressedCallback(true) {
+            @Override
+            public void handleOnBackPressed() {
+                if (adaIsian()) {
+                    konfirmasiBuang();
+                } else {
+                    finish();
+                }
+            }
+        });
 
         rootForm = findViewById(R.id.rootFormTransaksi);
         panelBawahSimpan = findViewById(R.id.panelBawahSimpan);
@@ -95,6 +114,9 @@ public class FormTransaksiActivity extends AppCompatActivity {
         layoutNoWa = findViewById(R.id.layoutNoWa);
         inputNoWa = findViewById(R.id.inputNoWa);
         daftarItemJasa = findViewById(R.id.daftarItemJasa);
+        // Semua baris jasa memakai id view yang sama, jadi penyimpanan otomatis Android akan
+        // saling menimpa. Isinya disimpan sendiri di onSaveInstanceState().
+        daftarItemJasa.setSaveFromParentEnabled(false);
         grupStatusPesanan = findViewById(R.id.grupStatusPesananForm);
         layoutUangMuka = findViewById(R.id.layoutUangMuka);
         inputUangMuka = findViewById(R.id.inputUangMuka);
@@ -118,12 +140,75 @@ public class FormTransaksiActivity extends AppCompatActivity {
         tombolTambahJasa.setOnClickListener(v -> tambahBarisJasaBaru());
         tombolSimpan.setOnClickListener(v -> simpanTransaksi());
 
-        if (daftarJasaAktif.isEmpty()) {
+        if (savedInstanceState != null) {
+            pulihkanIsian(savedInstanceState);
+        } else if (daftarJasaAktif.isEmpty()) {
             tampilkanPesan(getString(R.string.error_tidak_ada_jasa_aktif));
         } else {
             tambahBarisJasaBaru();
         }
         perbaruiTotal();
+    }
+
+    @Override
+    protected void onSaveInstanceState(@NonNull Bundle outState) {
+        super.onSaveInstanceState(outState);
+        int jumlah = daftarBaris.size();
+        long[] idJasa = new long[jumlah];
+        String[] harga = new String[jumlah];
+        String[] catatan = new String[jumlah];
+        for (int i = 0; i < jumlah; i++) {
+            BarisJasa baris = daftarBaris.get(i);
+            idJasa[i] = baris.jasaTerpilih == null ? 0 : baris.jasaTerpilih.getId();
+            harga[i] = ambilTeks(baris.inputHarga);
+            catatan[i] = ambilTeks(baris.inputCatatan);
+        }
+        outState.putLongArray(STATE_ID_JASA, idJasa);
+        outState.putStringArray(STATE_HARGA, harga);
+        outState.putStringArray(STATE_CATATAN, catatan);
+        outState.putLong(STATE_ID_PELANGGAN, pelangganTerpilih == null ? 0 : pelangganTerpilih.getId());
+    }
+
+    /** Kolom di luar baris jasa (nama, no WA, status, DP) dipulihkan otomatis oleh Android. */
+    private void pulihkanIsian(Bundle state) {
+        long idPelanggan = state.getLong(STATE_ID_PELANGGAN);
+        pelangganTerpilih = idPelanggan > 0 ? pelangganDao.cariById(idPelanggan) : null;
+
+        long[] idJasa = state.getLongArray(STATE_ID_JASA);
+        String[] harga = state.getStringArray(STATE_HARGA);
+        String[] catatan = state.getStringArray(STATE_CATATAN);
+        if (idJasa == null || harga == null || catatan == null) {
+            return;
+        }
+        for (int i = 0; i < idJasa.length; i++) {
+            Jasa jasa = idJasa[i] > 0 ? jasaDao.cariById(idJasa[i]) : null;
+            sisipkanBarisJasa(i, new DataBaris(jasa, harga[i], catatan[i]));
+        }
+    }
+
+    private boolean adaIsian() {
+        if (!ambilTeks(inputNamaPelanggan).isEmpty()
+                || !ambilTeks(inputNoWa).isEmpty()
+                || !ambilTeks(inputUangMuka).isEmpty()) {
+            return true;
+        }
+        for (BarisJasa baris : daftarBaris) {
+            if (baris.jasaTerpilih != null
+                    || !ambilTeks(baris.inputHarga).isEmpty()
+                    || !ambilTeks(baris.inputCatatan).isEmpty()) {
+                return true;
+            }
+        }
+        return false;
+    }
+
+    private void konfirmasiBuang() {
+        new MaterialAlertDialogBuilder(this)
+                .setTitle(R.string.judul_buang_transaksi)
+                .setMessage(R.string.pesan_buang_transaksi)
+                .setNegativeButton(R.string.tombol_lanjut_mengisi, null)
+                .setPositiveButton(R.string.tombol_buang, (d, w) -> finish())
+                .show();
     }
 
     private void siapkanSaranPelanggan() {

@@ -9,7 +9,7 @@ import android.database.sqlite.SQLiteOpenHelper;
 public class DatabaseHelper extends SQLiteOpenHelper {
 
     public static final String NAMA_DB = "invoice_akik.db";
-    private static final int VERSI_DB = 2;
+    public static final int VERSI_DB = 2;
 
     public static final String TABEL_PELANGGAN = "pelanggan";
     public static final String TABEL_JASA = "jasa";

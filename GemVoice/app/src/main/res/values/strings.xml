@@ -38,6 +38,10 @@
     <string name="error_jasa_belum_dipilih">Pilih jenis jasa terlebih dahulu</string>
     <string name="error_harga_tidak_valid">Harga harus lebih dari 0</string>
     <string name="error_tidak_ada_jasa_aktif">Belum ada daftar jasa aktif</string>
+    <string name="judul_buang_transaksi">Buang transaksi ini?</string>
+    <string name="pesan_buang_transaksi">Data yang sudah diisi belum disimpan dan akan hilang.</string>
+    <string name="tombol_buang">Buang</string>
+    <string name="tombol_lanjut_mengisi">Lanjut mengisi</string>
     <string name="error_simpan_transaksi">Gagal menyimpan transaksi. Silakan coba lagi.</string>
 
     <!-- Detail Invoice -->

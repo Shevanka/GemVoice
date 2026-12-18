@@ -2,21 +2,41 @@ package com.shevanka.invoiceakik.service;
 
 import static org.junit.Assert.assertEquals;
 import static org.junit.Assert.assertFalse;
+import static org.junit.Assert.assertThrows;
 import static org.junit.Assert.assertTrue;
 
+import com.shevanka.invoiceakik.database.DatabaseHelper;
 import com.shevanka.invoiceakik.model.DetailTransaksi;
 import com.shevanka.invoiceakik.model.Jasa;
 import com.shevanka.invoiceakik.model.RekapBulanan;
 import com.shevanka.invoiceakik.model.StatusPesanan;
 import com.shevanka.invoiceakik.model.Transaksi;
 
+import org.junit.Rule;
 import org.junit.Test;
+import org.junit.rules.TemporaryFolder;
 
 import java.io.ByteArrayOutputStream;
+import java.io.File;
+import java.io.IOException;
 import java.nio.charset.StandardCharsets;
+import java.nio.file.Files;
 import java.util.Arrays;
 
 public class RekapDanBackupTest {
+
+    @Rule
+    public final TemporaryFolder folder = new TemporaryFolder();
+
+    private File file(String nama, String isi) throws IOException {
+        File file = folder.newFile(nama);
+        Files.write(file.toPath(), isi.getBytes(StandardCharsets.UTF_8));
+        return file;
+    }
+
+    private static String isi(File file) throws IOException {
+        return new String(Files.readAllBytes(file.toPath()), StandardCharsets.UTF_8);
+    }
 
     private Jasa jasa(long id, String nama, long harga) {
         Jasa j = new Jasa(nama, harga);
@@ -73,5 +93,41 @@ public class RekapDanBackupTest {
         assertFalse(DatabaseBackupService.isHeaderSqliteValid(salah));
         assertFalse(DatabaseBackupService.isHeaderSqliteValid(pendek));
         assertFalse(DatabaseBackupService.isHeaderSqliteValid(null));
+    }
+
+    @Test
+    public void restore_menolak_versi_skema_yang_tidak_didukung() {
+        DatabaseBackupService.pastikanVersiDidukung(1);
+        DatabaseBackupService.pastikanVersiDidukung(DatabaseHelper.VERSI_DB);
+
+        assertThrows(IllegalArgumentException.class,
+                () -> DatabaseBackupService.pastikanVersiDidukung(0));
+        assertThrows(IllegalArgumentException.class,
+                () -> DatabaseBackupService.pastikanVersiDidukung(DatabaseHelper.VERSI_DB + 1));
+    }
+
+    @Test
+    public void restore_berhasil_mengganti_database_tanpa_sisa_file() throws Exception {
+        File aktif = file("invoice.db", "data lama");
+        File cadangan = file("cadangan.db", "data cadangan");
+
+        DatabaseBackupService.gantiDatabase(cadangan, aktif, () -> { });
+
+        assertEquals("data cadangan", isi(aktif));
+        assertEquals(2, folder.getRoot().list().length);
+    }
+
+    @Test
+    public void restore_gagal_dibuka_mengembalikan_data_lama() throws Exception {
+        File aktif = file("invoice.db", "data lama");
+        File cadangan = file("cadangan.db", "data cadangan");
+
+        assertThrows(IOException.class, () -> DatabaseBackupService.gantiDatabase(
+                cadangan, aktif, () -> {
+                    throw new IllegalStateException("skema rusak");
+                }));
+
+        assertEquals("data lama", isi(aktif));
+        assertEquals(2, folder.getRoot().list().length);
     }
 }
