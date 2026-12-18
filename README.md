@@ -78,7 +78,7 @@ Aplikasi memiliki **4 alur bisnis utama** dan 1 kelompok alur pendukung.
 - **Kelola jasa:** tambah, ubah, sembunyikan (`JasaDao.sembunyikan()`), dan tampilkan lagi (`JasaDao.tampilkanLagi()`) di `KelolaJasaActivity`. Jasa tidak pernah dihapus agar invoice lama tetap utuh.
 - **Kelola pelanggan:** cari, ubah data, dan lihat riwayat di `PelangganFragment` dan `RiwayatPelangganActivity`.
 - **Profil kios:** nama dan alamat kios disimpan `ProfilKiosStore` dan dipakai di pesan WA serta ekspor.
-- **Cadangan database:** `DatabaseBackupService.backup()` dan `restore()` dengan validasi file SQLite.
+- **Cadangan database:** `DatabaseBackupService.backup()` dan `restore()` dengan validasi file SQLite dan versi skema. Data lama dikembalikan jika file cadangan gagal dibuka.
 
 #### Diagram alur A1 dan A2
 
@@ -777,7 +777,7 @@ Pengujian dilakukan dalam dua lapis: **unit test otomatis** untuk logika bisnis 
 
 ### 1. Unit Test (JUnit 4)
 
-Total **47 unit test** di `GemVoice/app/src/test/java/`. Jalankan dari folder `GemVoice/`:
+Total **50 unit test** di `GemVoice/app/src/test/java/`. Jalankan dari folder `GemVoice/`:
 
 ```bat
 gradlew.bat testDebugUnitTest
@@ -789,7 +789,7 @@ Laporan HTML tersedia di `GemVoice/app/build/reports/tests/testDebugUnitTest/ind
 | --- | --- | --- |
 | `model/TransaksiTest` | 20 | Total dihitung dari semua item; hapus dan urungkan item; transaksi tanpa item tidak valid; harga `0` ditolak; daftar item tidak bisa diubah dari luar (encapsulation); `isValid()` dipanggil lewat tipe induk `Entitas` (polymorphism); validasi nama pelanggan dan jasa; normalisasi no. WA lewat setter; `Invoice.bisaDikirimKeWa()`; status pesanan default dan parsing kode; uang muka negatif ditolak, sisa pembayaran, pelunasan, dan DP melebihi total; jumlah jasa untuk baris daftar |
 | `service/InvoiceFormatterTest` | 6 | Pesan WA sama persis dengan contoh di PRD; alamat kios ditambahkan bila diisi; rincian DP dan sisa; status lunas; `ProfilKios` merapikan spasi dan menolak nama kosong |
-| `service/RekapDanBackupTest` | 2 | Ekspor CSV lewat `PenyeksporRekap` (BOM, header, *escape* koma, ringkasan); validasi header file SQLite saat restore |
+| `service/RekapDanBackupTest` | 5 | Ekspor CSV lewat `PenyeksporRekap` (BOM, header, *escape* koma, ringkasan); validasi header file SQLite dan versi skema saat restore; data lama kembali jika restore gagal |
 | `ui/TampilanBarisTest` | 4 | Ikon jasa dipilih dari nama jasa (termasuk patri+cuci); jasa tak dikenal memakai logo; inisial pelanggan dari dua kata pertama, satu kata, dan nama kosong |
 | `util/FormatDanNomorInvoiceTest` | 11 | Format rupiah dan input ribuan; nomor invoice pertama dan berikutnya (`INV-YYYYMMDD-XXX`); tanggal berbahasa Indonesia; geser periode hari/bulan; tanggal tidak valid ditolak; format ringkas grafik (`250rb`, `1,5jt`); daftar 6 bulan lintas tahun; tanggal singkat `7 Des, 14:25` untuk baris transaksi |
 | `util/NomorWaUtilTest` | 4 | `08xxx` menjadi `628xxx`; spasi, strip, dan `+` dibuang; nomor salah ditolak; tautan `wa.me` memakai `%20` untuk spasi |
@@ -831,6 +831,14 @@ Dijalankan manual pada 7 Desember 2026 di HP **iQOO Z7 5G** (mode gelap) dengan 
 | 11 | Pendukung | Persistensi | Tutup paksa aplikasi lalu buka lagi | Semua data masih ada | Lulus. Aplikasi ditutup dari Recents lalu dibuka lagi; ringkasan `Rp620.000` dan 3 transaksi masih ada |
 | 12 | Pendukung | Backup dan restore | **Cadangkan**, tambah 1 transaksi, lalu **Pulihkan** file cadangan | Data kembali ke kondisi saat dicadangkan; file bukan database ditolak | Lulus. Setelah dipulihkan, transaksi ke-4 hilang dan data kembali ke 3 transaksi; memilih file CSV ditolak dengan pesan *File yang dipilih bukan database SQLite* |
 | 13 | Non-fungsional | Aksesibilitas | Ubah ukuran font HP ke 130% dan 200% | Tidak ada teks terpotong; semua tombol tetap bisa ditekan | Gagal, sudah diperbaiki. Di ukuran font **Largest**, teks lain membungkus dengan rapi, tetapi tombol status *Dikerjakan* terpotong jadi *Dikerja...*. Tombol status kini mengecilkan teks otomatis; perlu dicek ulang |
+
+**Uji tambahan** pada 18 Desember 2026 di emulator Android (Medium Phone, API 37):
+
+| No | Alur | Skenario | Langkah | Hasil yang diharapkan | Hasil |
+| --- | --- | --- | --- | --- | --- |
+| 14 | A1 | Layar dibuat ulang | Isi 2 jasa, status Selesai, dan DP `15.000`; putar layar; lalu matikan proses aplikasi di latar belakang dan buka lagi | Semua isian tetap ada | Gagal, sudah diperbaiki. Sebelumnya 2 jasa (`Rp40.000`) menjadi 1 jasa (`Rp20.000`) setelah layar diputar. Kini semua isian tetap ada dan invoice tersimpan dengan total `Rp40.000` |
+| 15 | A1 | Kembali dari form | Tekan Kembali saat form terisi, lalu saat form kosong | Form terisi meminta konfirmasi; form kosong langsung tertutup | Lulus. Muncul dialog *Buang transaksi ini?*; **Lanjut mengisi** mempertahankan isian |
+| 16 | Pendukung | Restore file bermasalah | Pulihkan cadangan dengan versi skema 99, versi 0, dan file yang gagal di-upgrade | Ditolak dengan pesan, data lama tetap ada | Gagal, sudah diperbaiki. Sebelumnya cadangan versi 99 membuat aplikasi terus berhenti dan data lama tertimpa. Kini ketiganya ditolak dan data lama utuh; cadangan yang sah tetap bisa dipulihkan |
 
 ---
 
