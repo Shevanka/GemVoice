@@ -777,7 +777,7 @@ Pengujian dilakukan dalam dua lapis: **unit test otomatis** untuk logika bisnis 
 
 ### 1. Unit Test (JUnit 4)
 
-Total **50 unit test** di `GemVoice/app/src/test/java/`. Jalankan dari folder `GemVoice/`:
+Total **52 unit test** di `GemVoice/app/src/test/java/`. Jalankan dari folder `GemVoice/`:
 
 ```bat
 gradlew.bat testDebugUnitTest
@@ -787,7 +787,7 @@ Laporan HTML tersedia di `GemVoice/app/build/reports/tests/testDebugUnitTest/ind
 
 | Class test | Jumlah | Yang diuji |
 | --- | --- | --- |
-| `model/TransaksiTest` | 20 | Total dihitung dari semua item; hapus dan urungkan item; transaksi tanpa item tidak valid; harga `0` ditolak; daftar item tidak bisa diubah dari luar (encapsulation); `isValid()` dipanggil lewat tipe induk `Entitas` (polymorphism); validasi nama pelanggan dan jasa; normalisasi no. WA lewat setter; `Invoice.bisaDikirimKeWa()`; status pesanan default dan parsing kode; uang muka negatif ditolak, sisa pembayaran, pelunasan, dan DP melebihi total; jumlah jasa untuk baris daftar |
+| `model/TransaksiTest` | 22 | Total dihitung dari semua item; hapus dan urungkan item; transaksi tanpa item tidak valid; harga `0` ditolak; daftar item tidak bisa diubah dari luar (encapsulation); `isValid()` dipanggil lewat tipe induk `Entitas` (polymorphism); validasi nama pelanggan dan jasa; normalisasi no. WA lewat setter; `Invoice.bisaDikirimKeWa()`; status pesanan default dan parsing kode; uang muka negatif ditolak, sisa pembayaran, pelunasan, dan DP melebihi total; jumlah jasa untuk baris daftar; pelanggan lama tanpa no. WA yang diberi nomor tetap dianggap orang yang sama |
 | `service/InvoiceFormatterTest` | 6 | Pesan WA sama persis dengan contoh di PRD; alamat kios ditambahkan bila diisi; rincian DP dan sisa; status lunas; `ProfilKios` merapikan spasi dan menolak nama kosong |
 | `service/RekapDanBackupTest` | 5 | Ekspor CSV lewat `PenyeksporRekap` (BOM, header, *escape* koma, ringkasan); validasi header file SQLite dan versi skema saat restore; data lama kembali jika restore gagal |
 | `ui/TampilanBarisTest` | 4 | Ikon jasa dipilih dari nama jasa (termasuk patri+cuci); jasa tak dikenal memakai logo; inisial pelanggan dari dua kata pertama, satu kata, dan nama kosong |
