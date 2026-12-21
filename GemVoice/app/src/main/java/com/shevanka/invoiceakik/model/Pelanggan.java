@@ -44,6 +44,20 @@ public class Pelanggan extends Entitas {
         return noWa != null;
     }
 
+    /**
+     * Apakah isian form (nama dan no WA) masih pelanggan ini. Pelanggan yang
+     * belum punya no WA lalu diberi nomor tetap dianggap orang yang sama, supaya
+     * nomornya dilengkapi dan data pelanggan tidak dobel.
+     */
+    public boolean cocokDenganIsian(String namaIsian, String noWaIsian) {
+        if (namaIsian == null || !namaIsian.trim().equalsIgnoreCase(nama)) {
+            return false;
+        }
+        String waIsian = noWaIsian == null || noWaIsian.trim().isEmpty()
+                ? null : NomorWaUtil.normalisasi(noWaIsian);
+        return noWa == null || noWa.equals(waIsian);
+    }
+
     public String getCreatedAt() {
         return createdAt;
     }

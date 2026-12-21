@@ -501,10 +501,15 @@ public class FormTransaksiActivity extends AppCompatActivity {
     }
 
     private Pelanggan siapkanPelanggan(String nama, @Nullable String noWaNormal) {
-        if (pelangganTerpilih != null
-                && nama.equalsIgnoreCase(pelangganTerpilih.getNama())
-                && samaTeks(noWaNormal, pelangganTerpilih.getNoWa())) {
-            return pelangganTerpilih;
+        if (pelangganTerpilih != null && pelangganTerpilih.cocokDenganIsian(nama, noWaNormal)) {
+            if (pelangganTerpilih.punyaNoWa() || noWaNormal == null) {
+                return pelangganTerpilih;
+            }
+            // Salinan, supaya pilihan di form tidak berubah jika simpan gagal.
+            Pelanggan dilengkapi = new Pelanggan(pelangganTerpilih.getNama(), noWaNormal);
+            dilengkapi.setId(pelangganTerpilih.getId());
+            dilengkapi.setCreatedAt(pelangganTerpilih.getCreatedAt());
+            return dilengkapi;
         }
         return new Pelanggan(nama, noWaNormal);
     }
@@ -526,13 +531,6 @@ public class FormTransaksiActivity extends AppCompatActivity {
         } catch (IllegalArgumentException e) {
             return 0;
         }
-    }
-
-    private static boolean samaTeks(@Nullable String a, @Nullable String b) {
-        if (a == null) {
-            return b == null;
-        }
-        return a.equals(b);
     }
 
     private static final class BarisJasa {

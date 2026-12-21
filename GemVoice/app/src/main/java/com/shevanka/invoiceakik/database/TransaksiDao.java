@@ -116,6 +116,9 @@ public class TransaksiDao extends BaseDao<Transaksi> {
                 } else {
                     pelangganDao.simpan(pelanggan);
                 }
+            } else {
+                // No WA pelanggan lama bisa baru dilengkapi di form ini.
+                pelangganDao.simpan(pelanggan);
             }
 
             String sekarang = TanggalUtil.sekarang();

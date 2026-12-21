@@ -191,4 +191,20 @@ public class TransaksiTest {
         lengkap.setJumlahJasa(9);               // diabaikan karena item sudah dimuat
         assertEquals(1, lengkap.getJumlahJasa());
     }
+
+    @Test
+    public void pelanggan_tanpa_wa_yang_diberi_nomor_tetap_orang_yang_sama() {
+        Pelanggan tanpaWa = new Pelanggan("Pak Budi", null);
+        assertTrue(tanpaWa.cocokDenganIsian("pak budi ", null));
+        assertTrue(tanpaWa.cocokDenganIsian("Pak Budi", "0812-3456-789"));
+        assertFalse(tanpaWa.cocokDenganIsian("Pak Budiman", null));
+    }
+
+    @Test
+    public void pelanggan_dengan_wa_lain_dianggap_berbeda() {
+        Pelanggan punyaWa = new Pelanggan("Pak Budi", "08123456789");
+        assertTrue(punyaWa.cocokDenganIsian("Pak Budi", "628123456789"));
+        assertFalse(punyaWa.cocokDenganIsian("Pak Budi", "08999999999"));
+        assertFalse(punyaWa.cocokDenganIsian("Pak Budi", null));
+    }
 }
